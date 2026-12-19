@@ -45,6 +45,19 @@
   .stripe i:nth-child(1){background:var(--yellow)} .stripe i:nth-child(2){background:var(--blue)}
   .stripe i:nth-child(3){background:var(--red)} .stripe i:nth-child(4){background:var(--cyan)}
 
+  /* Selector de idioma: ES | Kreyòl | EN, visible arriba */
+  .langbar{margin-top:16px;background:var(--panel);border:2px solid var(--cyan);border-radius:20px;padding:14px 16px}
+  .langlabel{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:19px;color:var(--cyan);margin-bottom:10px}
+  .langseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#000;border:1.5px solid var(--line);border-radius:16px;padding:5px}
+  .langseg button{min-height:56px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(15px,4.2vw,22px);letter-spacing:.01em;line-height:1.05;cursor:pointer;padding:8px 2px;overflow-wrap:normal;word-break:normal;hyphens:none}
+  html[lang="en"] h1 .slab,html[lang="ht"] h1 .slab{font-size:min(.6em,5.6vw);white-space:normal;overflow-wrap:break-word}
+  @media (max-width:640px){
+    .hero .sun{width:78px;top:64px;right:0}
+    h1{font-size:clamp(42px,10.5vw,92px);position:relative;z-index:1}
+  }
+  .langseg button[aria-pressed="true"]{background:var(--yellow);color:#000}
+  .langnote{margin:10px 0 0;color:var(--muted);font-size:15.5px;line-height:1.45;font-weight:600}
+
   /* Hero */
   .hero{position:relative;padding:34px 0 6px;overflow:hidden}
   .hero .sun{position:absolute;right:-4px;top:18px;width:clamp(96px,20vw,170px);height:auto;pointer-events:none}
@@ -544,6 +557,15 @@
       <div class="tav">TAV 2027</div>
     </div>
     <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="langbar" data-no-i18n>
+      <span class="langlabel">🌐 Idioma · Lang · Language</span>
+      <div class="langseg" role="group" aria-label="Idioma / Lang / Language">
+        <button type="button" data-lang="es" aria-pressed="true">Español</button>
+        <button type="button" data-lang="ht" aria-pressed="false">Kreyòl ayisyen</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <p class="langnote" id="langNote"></p>
+    </div>
   </div>
 </header>
 
@@ -2066,6 +2088,720 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
 
   render();
   renderTray();
+})();
+</script>
+<script>
+/* Idiomas: Español | Kreyòl ayisyen | English.
+   La página se genera en español; este traductor cambia los textos visibles
+   al idioma elegido (y los restaura al volver a Español). Los nombres de
+   ramos, carreras y sedes quedan en español, como en la oferta oficial. */
+(function(){
+  var lang = "es";
+  var NOTES = {
+    es: "¿Hablas kreyòl o inglés? Toca tu idioma y la página se traduce al instante. Los nombres de los ramos y de las sedes quedan en español, como en la oferta oficial.",
+    ht: "Tout paj la an kreyòl. Non kou yo, non pwogram yo ak non kanpis yo rete an panyòl, jan yo ye nan òf ofisyèl la ak nan pòtal la: se konsa w ap wè yo lè w ap enskri w.",
+    en: "The whole page in English. Course, program and campus names stay in Spanish, exactly as in the official offer and portal: that is how you will see them when you enroll."
+  };
+  var TITLES = {
+    es: "Buscador TAV 2027 — Consejeros SB",
+    ht: "Rechèch Kou TAV 2027 — Konseye SB",
+    en: "TAV 2027 Course Finder — Student Reps SB"
+  };
+  /* Diccionario: texto en español -> [kreyòl, english] */
+  var D = {
+    "(o asistida) para ramos de": ["(oswa ak èd) pou kou ki nan", "(or assisted) for courses at"],
+    "(o asistida).": ["(oswa ak èd).", "(or assisted)."],
+    ", aunque no calce con tus filtros.": [", menm si l pa koresponn ak filtè ou yo.", ", even if it does not match your filters."],
+    ", desde tu casa, a la hora del horario. No vas a ninguna sede. «Sincrónica» significa en vivo: tienes que conectarte a esa hora, como una clase normal; no es solo ver videos cuando quieras. En la oferta oficial estos ramos dicen «Sede Virtual Sincrónica».": [", lakay ou, nan lè orè a. Ou pa ale nan okenn kanpis. «Sincrónica» vle di an dirèk: ou dwe konekte nan lè sa a, tankou yon klas nòmal; se pa sèlman gade videyo lè w vle. Nan òf ofisyèl la, kou sa yo di «Sede Virtual Sincrónica».", ", from home, at the scheduled time. You do not go to any campus. “Sincrónica” means live: you must connect at that time, like a normal class; it is not just watching videos whenever you want. In the official offer these courses say “Sede Virtual Sincrónica”."],
+    ", donde lo acompañan en persona.": [", kote y ap akonpaye l an pèsòn.", ", where they will help them in person."],
+    ", el día y la hora que te toca según tu jornada.": [", jou ak lè ki pou ou selon orè w la.", ", on the day and time assigned to your schedule."],
+    ", en el horario de tu tarjeta.": [", nan lè ki sou kat ou a.", ", at the time shown on your card."],
+    ", en vivo por internet, a la hora del horario.": [", an dirèk sou entènèt, nan lè orè a.", ", live online, at the scheduled time."],
+    ", sin esperar la ventana de esa sede.": [", san w pa tann lè kanpis sa a.", ", without waiting for that campus window."],
+    ", tu carrera y el": [", pwogram ou a ak", ", your program and the"],
+    ". En computador presiona": [". Sou òdinatè, peze", ". On a computer press"],
+    ". Igual busca tu ramo aquí: en el paso 3 lo buscamos": [". Chèche kou ou a isit la kanmenm: nan etap 3 a n ap chèche l", ". Search for your course here anyway: in step 3 we search for it"],
+    ". Nosotros te mostramos qué ramos hay y": [". N ap montre w ki kou ki genyen ak", ". We show you which courses there are and"],
+    ". Revisa bien el lugar antes de elegir.": [". Verifye kote a byen anvan w chwazi.", ". Check the place carefully before choosing."],
+    ". Se abre tu WhatsApp con tu lista: solo toca": [". WhatsApp ou a ap louvri ak lis ou a: ou sèlman bezwen touche", ". Your WhatsApp opens with your list: just tap"],
+    ". Si tu malla es antigua,": [". Si plan etid ou a ansyen,", ". If your study plan is the old one,"],
+    ". Solo toca algunas opciones:": [". Ou sèlman bezwen touche kèk opsyon:", ". Just tap a few options:"],
+    ". También puedes descargarla con el botón amarillo.": [". Ou ka telechaje l tou ak bouton jòn nan.", ". You can also download it with the yellow button."],
+    "28 de diciembre": ["28 desanm", "December 28"],
+    "29 de diciembre": ["29 desanm", "December 29"],
+    "30 de diciembre y el 6 de enero": ["30 desanm ak 6 janvye", "December 30 and January 6"],
+    "30 dic – 6 ene": ["30 desanm – 6 janvye", "Dec 30 – Jan 6"],
+    "4 ene – 8 feb": ["4 janvye – 8 fevriye", "Jan 4 – Feb 8"],
+    ": la equivalencia se confirma en el": [": yo konfime ekivalans la nan", ": the equivalence is confirmed at the"],
+    "A la": ["Nan", "To the"],
+    "A la sede que dice tu tarjeta, por ejemplo": ["Nan kanpis ki sou kat ou a, pa egzanp", "To the campus shown on your card, for example"],
+    "A ningún lugar: te conectas": ["Okenn kote: ou konekte", "Nowhere: you connect"],
+    "Abrir mi WhatsApp con mi lista": ["Louvri WhatsApp mwen an ak lis mwen an", "Open my WhatsApp with my list"],
+    "Acércate al": ["Ale nan", "Go to the"],
+    "Borrar mi lista": ["Efase lis mwen an", "Delete my list"],
+    "Busca antes, inscribe tranquilo. ☀️ TAV 2027": ["Chèche anvan, enskri w trankil. ☀️ TAV 2027", "Search first, enroll calmly. ☀️ TAV 2027"],
+    "Buscador TAV 2027": ["Rechèch Kou TAV 2027", "TAV 2027 Course Finder"],
+    "Clases": ["Klas", "Classes"],
+    "Clases de verano.": ["Klas ete yo.", "Summer classes."],
+    "Clases en una sede: vas en persona al lugar que dice la tarjeta, por ejemplo San Bernardo.": ["Klas nan yon kanpis: ou ale an pèsòn nan kote ki sou kat la, pa egzanp San Bernardo.", "Classes at a campus: you go in person to the place shown on the card, for example San Bernardo."],
+    "Clases presenciales en tu sede. Vas en persona.": ["Klas an pèsòn nan kanpis ou a. Ou ale an pèsòn.", "In-person classes at your campus. You go in person."],
+    "Clases presenciales, pero en otra sede de Santiago. Vas en persona a esa sede.": ["Klas an pèsòn, men nan yon lòt kanpis nan Santiago. Ou ale an pèsòn nan kanpis sa a.", "In-person classes, but at another campus in Santiago. You go in person to that campus."],
+    "Como no es de San Bernardo, se pide por": ["Kòm li pa nan San Bernardo, yo mande l pa", "Since it is not at San Bernardo, you request it through"],
+    "Comparte el texto": ["Pataje tèks la", "Share the text"],
+    "Compartir → Imprimir": ["Pataje → Enprime", "Share → Print"],
+    "Consejeros de Carrera": ["Konseye Elèv yo", "Student Representatives"],
+    "Contamos con ustedes para dar a conocer este servicio entre los alumnos de sus carreras y apoyarlos para que lleguen bien preparados al proceso de inscripción de la TAV 2027. ¡Muchas gracias por su colaboración! 💙": ["Nou konte sou nou pou fè elèv pwogram nou yo konnen sèvis sa a epi ede yo pou yo rive byen prepare pou enskripsyon TAV 2027 la. Mèsi anpil pou kolaborasyon nou! 💙", "We count on you to spread the word about this service among the students in your programs and help them arrive well prepared for TAV 2027 enrollment. Thank you so much for your help! 💙"],
+    "Copiar texto para compartir": ["Kopye tèks la pou pataje", "Copy text to share"],
+    "Cualquiera": ["Nenpòt", "Either one"],
+    "Cuéntales del buscador": ["Di yo pale de rechèch la", "Tell them about the finder"],
+    "De día": ["Lajounen", "Daytime"],
+    "De día: 10:30–12:00": ["Lajounen: 10:30–12:00", "Daytime: 10:30–12:00"],
+    "De noche": ["Aswè", "Evening"],
+    "De noche: 18:00–19:30": ["Aswè: 18:00–19:30", "Evening: 18:00–19:30"],
+    "Ejemplo: 9 1234 5678": ["Egzanp: 9 1234 5678", "Example: 9 1234 5678"],
+    "Ejemplo: si terminaste 6°, toca 7°. Si no sabes, deja «No sé».": ["Egzanp: si w fini 6yèm, touche 7yèm. Si w pa konnen, kite «Mwen pa konnen».", "Example: if you finished 6th, tap 7th. If you do not know, leave “I don’t know”."],
+    "El código corto del ramo, por ejemplo MAT1111. Sirve para buscarlo en el portal.": ["Kòd kout kou a, pa egzanp MAT1111. Li sèvi pou chèche l nan pòtal la.", "The short code of the course, for example MAT1111. Use it to find it in the portal."],
+    "El día y la hora en que te toca inscribirte en tu sede. Si el ramo es de otra sede, no esperes esa ventana: se pide por solicitud en línea del 30 de diciembre al 6 de enero.": ["Jou ak lè ki pou ou pou w enskri w nan kanpis ou a. Si kou a nan yon lòt kanpis, pa tann lè sa a: yo mande l pa demann sou entènèt soti 30 desanm rive 6 janvye.", "The day and time assigned for you to enroll at your campus. If the course is at another campus, do not wait for that window: it is requested online from December 30 to January 6."],
+    "El grupo concreto de ese ramo: un horario y un lugar específicos. Al inscribirte eliges una sección.": ["Gwoup presi kou sa a: yon orè ak yon kote presi. Lè w ap enskri w, ou chwazi yon seksyon.", "The specific group of that course: a specific schedule and place. When you enroll, you choose a section."],
+    "El horario general: diurna es de día y vespertina es de tarde-noche.": ["Orè jeneral la: diurna se lajounen epi vespertina se apremidi-aswè.", "The general schedule: diurna is daytime and vespertina is afternoon-evening."],
+    "El lugar donde se hacen las clases presenciales, por ejemplo San Bernardo. Ahí vas en persona.": ["Kote klas an pèsòn yo fèt, pa egzanp San Bernardo. Ou ale la an pèsòn.", "The place where in-person classes are held, for example San Bernardo. You go there in person."],
+    "Elige tu carrera para ver solo tus ramos.": ["Chwazi pwogram ou a pou w wè sèlman kou ou yo.", "Choose your program to see only your courses."],
+    "Elige tu ramo de la lista": ["Chwazi kou ou a nan lis la", "Choose your course from the list"],
+    "En San Bernardo": ["Nan San Bernardo", "At San Bernardo"],
+    "En el": ["Nan", "In the"],
+    "En el Punto Estudiantil": ["Nan Punto Estudiantil la", "At the Punto Estudiantil"],
+    "En orden, para que no te pierdas. Busca tu ramo antes, con calma: el día que te toque, solo tendrás que elegirlo.": ["Nan lòd, pou w pa pèdi. Chèche kou ou a anvan, trankil: jou ki pou ou a, w ap sèlman bezwen chwazi l.", "In order, so you do not get lost. Search for your course beforehand, calmly: on your day, you will only need to choose it."],
+    "En otra sede": ["Nan yon lòt kanpis", "At another campus"],
+    "Encuentra tu": ["Jwenn", "Find your"],
+    "Enlaces": ["Lyen", "Official"],
+    "Entre el": ["Ant", "Between"],
+    "Enviarme a mi WhatsApp": ["Voye l ban mwen sou WhatsApp", "Send it to my WhatsApp"],
+    "Es el plan de estudios anterior de tu carrera. Un ramo de la oferta puede tener otro nombre o sigla en tu malla: eso se llama equivalencia y se confirma en el Punto Estudiantil o por WhatsApp.": ["Se ansyen plan etid pwogram ou a. Yon kou nan òf la ka gen yon lòt non oswa yon lòt kòd nan plan ou a: yo rele sa ekivalans epi yo konfime l nan Punto Estudiantil la oswa pa WhatsApp.", "It is the previous study plan of your program. A course in the offer may have a different name or code in your plan: that is called equivalence and it is confirmed at the Punto Estudiantil or by WhatsApp."],
+    "Es lo mismo: cada materia que cursas, por ejemplo Cálculo.": ["Se menm bagay la: chak matyè w ap pran, pa egzanp Cálculo.", "It is the same thing: each subject you take, for example Cálculo."],
+    "Escribe": ["Ekri", "Write"],
+    "Escribe el nombre de tu ramo, como puedas": ["Ekri non kou ou a, jan w kapab", "Write the name of your course, as best you can"],
+    "Escríbenos por WhatsApp con el nombre de tu ramo y te enviamos": ["Ekri nou sou WhatsApp ak non kou ou a epi n ap voye ba ou", "Message us on WhatsApp with the name of your course and we will send you"],
+    "Esta es la oferta oficial de la TAV 2027 y": ["Sa a se òf ofisyèl TAV 2027 la epi", "This is the official TAV 2027 offer and"],
+    "Fechas": ["Dat", "Key"],
+    "Fíjate en la tarjeta de tu ramo: ahí dice dónde es. Hay solo 3 casos, y cada uno se inscribe distinto. Busca el tuyo aquí abajo.": ["Gade kat kou ou a: la li di ki kote l ye. Gen sèlman 3 ka, epi chak ka enskri yon lòt jan. Chèche ka pa w la anba a.", "Look at your course card: it says where it is. There are only 3 cases, and each one enrolls differently. Find yours below."],
+    "Guarda hasta 2 ramos que te gusten y envíatelos a tu WhatsApp. Guardar no es inscribir.": ["Sove jiska 2 kou w renmen epi voye yo ba tèt ou sou WhatsApp. Sove se pa enskri.", "Save up to 2 courses you like and send them to your WhatsApp. Saving is not enrolling."],
+    "Horario especial, 09:00–10:30:": ["Orè espesyal, 09:00–10:30:", "Special schedule, 09:00–10:30:"],
+    "Imprimir / guardar PDF": ["Enprime / sove PDF", "Print / save PDF"],
+    "Inscripción San Bernardo": ["Enskripsyon San Bernardo", "San Bernardo enrollment"],
+    "Ir a Experiencia Vivo →": ["Ale nan Experiencia Vivo →", "Go to Experiencia Vivo →"],
+    "Ir al portal →": ["Ale nan pòtal la →", "Go to the portal →"],
+    "Jornada": ["Orè (jornada)", "Schedule (jornada)"],
+    "Lo recomendado": ["Sa yo rekòmande a", "Recommended"],
+    "Malla antigua": ["Ansyen plan (malla antigua)", "Old plan (malla antigua)"],
+    "Me falta un optativo": ["Mwen manke yon kou opsyonèl", "I need an elective"],
+    "Mi lista": ["Lis mwen an (mi lista)", "My list (mi lista)"],
+    "No esperes": ["Pa tann", "Do not wait for"],
+    "No hay problema: escríbenos por WhatsApp y te ayudamos con calma, paso a paso.": ["Pa gen pwoblèm: ekri nou sou WhatsApp epi n ap ede w trankil, pa a pa.", "No problem: message us on WhatsApp and we will help you calmly, step by step."],
+    "No necesitas saber códigos ni elegir sede. Responde las preguntas de abajo tocando botones, y la lista se va achicando sola hasta mostrarte tus opciones.": ["Ou pa bezwen konnen kòd ni chwazi kanpis. Reponn kesyon anba yo lè w touche bouton yo, epi lis la ap vin pi piti pou kont li jiskaske l montre w opsyon ou yo.", "You do not need to know codes or choose a campus. Answer the questions below by tapping buttons, and the list narrows itself until it shows your options."],
+    "No sé": ["Mwen pa konnen", "I don’t know"],
+    "Online = por internet, desde tu casa. Presencial = vas a una sede.": ["Online = sou entènèt, lakay ou. An pèsòn = ou ale nan yon kanpis.", "Online = over the internet, from home. In person = you go to a campus."],
+    "Online, desde tu casa": ["Online, lakay ou", "Online, from home"],
+    "Optativo": ["Kou opsyonèl (optativo)", "Elective (optativo)"],
+    "Optativos": ["Kou opsyonèl", "Electives"],
+    "Paso 1 · ¿A qué semestre pasas?": ["Etap 1 · Nan ki semès w ap pase?", "Step 1 · Which semester are you moving into?"],
+    "Paso 2 · Tu carrera y tu horario": ["Etap 2 · Pwogram ou ak orè w", "Step 2 · Your program and your schedule"],
+    "Paso 3 · ¿Ya sabes qué ramo buscas?": ["Etap 3 · Èske w konnen ki kou w ap chèche deja?", "Step 3 · Do you already know which course you are looking for?"],
+    "Pedir apoyo ahora": ["Mande èd kounye a", "Ask for help now"],
+    "Pedir ayuda por WhatsApp": ["Mande èd sou WhatsApp", "Ask for help on WhatsApp"],
+    "Por WhatsApp": ["Sou WhatsApp", "On WhatsApp"],
+    "Portal Experiencia Vivo Duoc para estudiantes.": ["Pòtal Experiencia Vivo Duoc pou elèv yo.", "Duoc Experiencia Vivo portal for students."],
+    "Portal TAV": ["Pòtal TAV", "TAV Portal"],
+    "Portal TAV y oferta académica oficial.": ["Pòtal TAV ak òf akademik ofisyèl la.", "TAV portal and official academic offer."],
+    "Preguntas frecuentes": ["Kesyon yo poze souvan", "Frequently asked questions"],
+    "Presencial": ["An pèsòn", "In person"],
+    "Primero, cuéntanos": ["Premye, di nou", "First, tell us"],
+    "Páginas oficiales de Duoc UC. La inscripción se hace en el portal TAV; ahí se confirma si quedan cupos.": ["Paj ofisyèl Duoc UC yo. Enskripsyon an fèt nan pòtal TAV la; se la yo konfime si gen plas ki rete.", "Official Duoc UC pages. Enrollment is done in the TAV portal; that is where remaining seats are confirmed."],
+    "Quiero adelantar": ["Mwen vle pran devan", "I want to get ahead"],
+    "Ramo / asignatura": ["Kou (ramo / asignatura)", "Course (ramo / asignatura)"],
+    "Ramos que guardaste": ["Kou w sove yo", "Courses you saved"],
+    "Recuérdales: ramo de": ["Raple yo: kou ki nan", "Remind them: a course at"],
+    "Reprobé un ramo": ["Mwen echwe yon kou", "I failed a course"],
+    "Respuestas oficiales sobre la TAV en el Centro de Ayuda.": ["Repons ofisyèl sou TAV la nan Sant Èd la.", "Official answers about TAV in the Help Center."],
+    "San Bernardo primero": ["San Bernardo an premye", "San Bernardo first"],
+    "Sección": ["Seksyon (sección)", "Section (sección)"],
+    "Sede": ["Kanpis (sede)", "Campus (sede)"],
+    "Sede San Bernardo · te ayudamos en persona": ["Kanpis San Bernardo · n ap ede w an pèsòn", "San Bernardo campus · we help you in person"],
+    "Si alguien se pierde,": ["Si yon moun pèdi,", "If someone gets lost,"],
+    "Si no encuentras tu ramo o algo no te quedó claro, pide ayuda de una de estas dos formas. Es gratis y sin compromiso.": ["Si w pa jwenn kou ou a oswa gen yon bagay ki pa klè pou ou, mande èd youn nan de fason sa yo. Li gratis epi san angajman.", "If you cannot find your course or something is not clear, ask for help in one of these two ways. It is free and with no commitment."],
+    "Sigla": ["Kòd kou a (sigla)", "Course code (sigla)"],
+    "Sin sede: no vas a ningún lugar. En la oferta oficial dice «Sede Virtual Sincrónica».": ["San kanpis: ou pa ale okenn kote. Nan òf ofisyèl la li di «Sede Virtual Sincrónica».", "No campus: you do not go anywhere. In the official offer it says “Sede Virtual Sincrónica”."],
+    "Solicitud en línea": ["Demann sou entènèt", "Online request"],
+    "Solo mi semestre": ["Sèlman semès mwen an", "Only my semester"],
+    "Solo si quieres: escribe su nombre o sigla. Lo buscamos en toda la oferta, aunque no calce con tu carrera, semestre u horario. Si no sabes, salta este paso y mira la lista.": ["Sèlman si w vle: ekri non l oswa kòd li. N ap chèche l nan tout òf la, menm si l pa koresponn ak pwogram ou, semès ou oswa orè w. Si w pa konnen, sote etap sa a epi gade lis la.", "Only if you want: write its name or code. We search for it in the whole offer, even if it does not match your program, semester or schedule. If you do not know, skip this step and look at the list."],
+    "Son intensivas, por eso solo puedes inscribir": ["Yo entansif, se poutèt sa ou ka enskri sèlman", "They are intensive, so you can only enroll in"],
+    "Son solo 3 pasos · Toca y elige, casi no tienes que escribir": ["Se sèlman 3 etap · Touche epi chwazi, ou prèske pa bezwen ekri", "Only 3 steps · Tap and choose, you hardly have to type"],
+    "Soy de malla antigua": ["Mwen nan ansyen plan an", "I am on the old plan"],
+    "Toca la opción que más se parece a lo tuyo y te decimos por dónde partir. Dato importante: en verano puedes inscribir": ["Touche opsyon ki pi sanble ak ka pa w la epi n ap di w ki kote pou w kòmanse. Enfòmasyon enpòtan: nan ete ou ka enskri", "Tap the option that looks most like your case and we will tell you where to start. Important: in summer you can enroll in"],
+    "Toca para ir ↓": ["Touche pou ale ↓", "Tap to go ↓"],
+    "Tranqui, te guiamos": ["Pa enkyete w, n ap gide w", "Relax, we guide you"],
+    "Tu hoja está lista, tal como se ve abajo. Para guardarla como PDF en el celular: toca": ["Fèy ou a pare, jan w wè l anba a. Pou w sove l kòm PDF sou telefòn nan: touche", "Your sheet is ready, just as it looks below. To save it as a PDF on your phone: tap"],
+    "Tu número de WhatsApp": ["Nimewo WhatsApp ou a", "Your WhatsApp number"],
+    "Tu opción elegida": ["Opsyon w chwazi a", "Your chosen option"],
+    "Un ramo que tú eliges entre varias opciones, según lo que te falte en tu carrera.": ["Yon kou ou chwazi pami plizyè opsyon, selon sa w manke nan pwogram ou a.", "A course you choose from several options, depending on what you still need in your program."],
+    "Usar el buscador ↑": ["Itilize rechèch la ↑", "Use the finder ↑"],
+    "Ventana de inscripción": ["Lè enskripsyon an (ventana de inscripción)", "Enrollment window (ventana de inscripción)"],
+    "Ver preguntas →": ["Gade kesyon yo →", "See the questions →"],
+    "a los alumnos de tu carrera, en ambas jornadas.": ["elèv pwogram ou a, nan tou de orè yo.", "the students in your program, in both schedules."],
+    "a qué semestre pasas": ["nan ki semès w ap pase", "which semester you are moving into"],
+    "al WhatsApp": ["nan WhatsApp", "to WhatsApp"],
+    "ayuda?": ["èd?", "help?"],
+    "clave": ["enpòtan", "dates"],
+    "consejeros!": ["konseye yo!", "student reps!"],
+    "cálculo": ["kalkil", "calculus"],
+    "de la sede: ahí está este mismo buscador en un computador y te pueden acompañar mientras lo usas.": ["kanpis la: menm rechèch sa a sou yon òdinatè la epi yo ka akonpaye w pandan w ap itilize l.", "of the campus: this same finder is on a computer there and they can sit with you while you use it."],
+    "derívalo": ["voye l", "send them"],
+    "desde mi casa": ["lakay mwen", "from home"],
+    "desde tu casa": ["lakay ou", "from home"],
+    "dónde están": ["ki kote yo ye", "where they are"],
+    "el día de inscripción de esa sede. Se pide por": ["jou enskripsyon kanpis sa a. Yo mande l pa", "the enrollment day of that campus. It is requested through"],
+    "en el portal: de día 10:30–12:00 y de noche 18:00–19:30.": ["nan pòtal la: lajounen 10:30–12:00 epi aswè 18:00–19:30.", "in the portal: daytime 10:30–12:00 and evening 18:00–19:30."],
+    "en los grupos de WhatsApp de tu carrera: cópialo de aquí al lado y pégalo tal cual.": ["nan gwoup WhatsApp pwogram ou a: kopye l isit la bò kote a epi kole l jan l ye a.", "in your program WhatsApp groups: copy it from here beside and paste it as is."],
+    "en toda la oferta": ["nan tout òf la", "in the whole offer"],
+    "en vivo por internet": ["an dirèk sou entènèt", "live online"],
+    "entre el": ["ant", "between"],
+    "enviar": ["voye", "send"],
+    "horario que te sirve": ["orè ki bon pou ou a", "schedule that works for you"],
+    "inglés": ["angle", "English"],
+    "jornada diurna": ["orè lajounen", "daytime schedule"],
+    "jornada vespertina": ["orè aswè", "evening schedule"],
+    "logística": ["lojistik", "logistics"],
+    "me sirve de día o de noche": ["lajounen oswa aswè bon pou mwen", "daytime or evening works for me"],
+    "me sirve online o presencial": ["online oswa an pèsòn bon pou mwen", "online or in person works for me"],
+    "máximo 2 ramos": ["maksimòm 2 kou", "a maximum of 2 courses"],
+    "no asumas que un ramo te sirve igual": ["pa sipoze yon kou bon pou ou menm jan an", "do not assume a course counts the same for you"],
+    "o al": ["oswa nan", "or to the"],
+    "o por WhatsApp al": ["oswa pa WhatsApp nan", "or by WhatsApp at"],
+    "oficiales": ["ofisyèl", "links"],
+    "online 💻": ["online 💻", "online 💻"],
+    "otra sede": ["yon lòt kanpis", "another campus"],
+    "otra sede u online 💻": ["yon lòt kanpis oswa online 💻", "another campus or online 💻"],
+    "paso a paso": ["pa a pa", "step by step"],
+    "portal oficial TAV": ["pòtal ofisyèl TAV la", "official TAV portal"],
+    "puede corresponder a la malla vigente": ["ka koresponn ak plan aktyèl la", "may correspond to the current study plan"],
+    "que hay. Si no sabes el nombre exacto, cuéntanos igual.": ["ki genyen yo. Si w pa konnen non egzak la, di nou kanmenm.", "available. If you do not know the exact name, tell us anyway."],
+    "ramo": ["kou", "course"],
+    "se pide por": ["yo mande l pa", "it is requested through"],
+    "sede San Bernardo": ["kanpis San Bernardo a", "San Bernardo campus"],
+    "solicitud en línea": ["demann sou entènèt", "online request"],
+    "solo estudiantes cuidadores acreditados y PAEDIS se inscriben un día antes.": ["sèlman elèv k ap pran swen moun ki akredite ak PAEDIS enskri yon jou anvan.", "only accredited student caregivers and PAEDIS enroll one day earlier."],
+    "tu caso": ["ka ou a", "your situation"],
+    "tu número": ["nimewo ou a", "your number"],
+    "tu ramo?": ["kou ou a ye?", "your course?"],
+    "un ramo?": ["yon kou?", "a course?"],
+    "una imagen con las opciones": ["yon imaj ak opsyon yo", "an image with the options"],
+    "y después las demás sedes de Santiago.": ["epi apre sa lòt kanpis Santiago yo.", "and then the other campuses in Santiago."],
+    "y elige": ["epi chwazi", "and choose"],
+    "y ramos": ["ak kou", "and courses"],
+    "¡Hola,": ["Bonjou,", "Hello,"],
+    "¿A qué semestre pasas?": ["Nan ki semès w ap pase?", "Which semester are you moving into?"],
+    "¿Buscas": ["W ap chèche", "Looking for"],
+    "¿Cuándo?": ["Ki lè?", "When?"],
+    "¿Cómo quieres las clases?": ["Ki jan w vle klas yo?", "How do you want your classes?"],
+    "¿Cómo te inscribes?": ["Ki jan w enskri w?", "How do you enroll?"],
+    "¿Dónde es": ["Ki kote", "Where is"],
+    "¿Dónde vas?": ["Ki kote w ale?", "Where do you go?"],
+    "¿En qué horario puedes ir a clases?": ["Nan ki orè w ka ale nan klas?", "At what time can you go to class?"],
+    "¿Eres de malla antigua? Léelo tranqui": ["Èske w nan ansyen plan an? Li l trankil", "Are you on the old study plan? Read this calmly"],
+    "¿Necesitas": ["Èske w bezwen", "Need"],
+    "¿No entiendes una palabra? Toca aquí y te la explicamos": ["Èske w pa konprann yon mo? Touche isit la epi n ap esplike w li", "Do you not understand a word? Tap here and we will explain it"],
+    "¿No sabes qué escribir? Toca un ejemplo:": ["Èske w pa konnen kisa pou w ekri? Touche yon egzanp:", "Do not know what to write? Tap an example:"],
+    "¿Qué estudias y en qué horario puedes?": ["Kisa w ap etidye epi nan ki orè w kapab?", "What do you study and at what time can you?"],
+    "¿Qué estudias?": ["Kisa w ap etidye?", "What do you study?"],
+    "¿Te perdiste o no entiendes algo?": ["Èske w pèdi oswa w pa konprann yon bagay?", "Are you lost or do you not understand something?"],
+    "“Guardar como PDF”": ["«Sove kòm PDF»", "“Save as PDF”"],
+    "↺ Empezar de nuevo": ["↺ Rekòmanse", "↺ Start over"],
+    "✓ Funciona en iPhone y Android": ["✓ Li mache sou iPhone ak Android", "✓ Works on iPhone and Android"],
+    "✓ No necesitas descargar nada": ["✓ Ou pa bezwen telechaje anyen", "✓ You do not need to download anything"],
+    "✓ Si te equivocas, puedes volver atrás": ["✓ Si w fè erè, ou ka tounen dèyè", "✓ If you make a mistake, you can go back"],
+    "✕ Cerrar": ["✕ Fèmen", "✕ Close"],
+    "⬇ Descargar esta hoja": ["⬇ Telechaje fèy sa a", "⬇ Download this sheet"],
+    "⬇ Descargar para Excel": ["⬇ Telechaje pou Excel", "⬇ Download for Excel"],
+    "🏫 Presencial": ["🏫 An pèsòn", "🏫 In person"],
+    "🏫 voy a la sede": ["🏫 mwen ale nan kanpis la", "🏫 I go to the campus"],
+    "💻 Online (virtual sincrónica)": ["💻 Online (vityèl an dirèk)", "💻 Online (live virtual)"],
+    "💻 ¿Ramo online? Es desde tu casa →": ["💻 Kou online? Se lakay ou →", "💻 Online course? It is from home →"],
+    "🖨 Imprimir o guardar PDF": ["🖨 Enprime oswa sove PDF", "🖨 Print or save PDF"],
+    "☀️ TAV 2027 | Encuentra tu ramo de verano ¿No sabes qué ramo tomar en verano o dónde es? Usa el buscador: te guía paso a paso y en lenguaje simple. Solo tocas a qué semestre pasas, tu carrera y tu horario, y te muestra tus opciones, con San Bernardo primero. También hay ramos online 💻, desde tu casa. 📱 Funciona en iPhone y Android, sin descargar nada. 🖥️ También está en el computador del Punto Estudiantil, donde te pueden acompañar. 📲 ¿Te perdiste? Pide ayuda por WhatsApp al +56 9 5698 7690. 🧩 ¿Eres de malla antigua? Igual busca tu ramo: ahí te explican cómo confirmar la equivalencia. ¡Prepárate con tiempo para la inscripción de la TAV 2027! 💙 — Consejeros de Carrera, Duoc UC San Bernardo": ["☀️ TAV 2027 | Jwenn kou ete ou a\n\nÈske w pa konnen ki kou pou w pran nan ete oswa ki kote l ye? Itilize rechèch la: li gide w pa a pa epi nan langaj senp. Ou sèlman touche nan ki semès w ap pase, pwogram ou ak orè w, epi li montre w opsyon ou yo, ak San Bernardo an premye. Gen kou online 💻 tou, lakay ou.\n\n📱 Li mache sou iPhone ak Android, san telechaje anyen.\n🖥️ Li sou òdinatè Punto Estudiantil la tou, kote yo ka akonpaye w.\n📲 Èske w pèdi? Mande èd sou WhatsApp nan +56 9 5698 7690.\n🧩 Èske w nan ansyen plan an? Chèche kou ou a kanmenm: la yo esplike w ki jan pou w konfime ekivalans la.\n\nPrepare w alè pou enskripsyon TAV 2027 la! 💙\n— Konseye Elèv yo, Duoc UC San Bernardo", "☀️ TAV 2027 | Find your summer course\n\nDo you not know which course to take in summer or where it is? Use the finder: it guides you step by step in simple language. Just tap which semester you are moving into, your program and your schedule, and it shows your options, with San Bernardo first. There are also online 💻 courses, from home.\n\n📱 Works on iPhone and Android, with nothing to download.\n🖥️ It is also on the Punto Estudiantil computer, where they can sit with you.\n📲 Lost? Ask for help on WhatsApp at +56 9 5698 7690.\n🧩 Are you on the old study plan? Search for your course anyway: there they explain how to confirm the equivalence.\n\nGet ready in time for TAV 2027 enrollment! 💙\n— Student Representatives, Duoc UC San Bernardo"],
+    /* --- Textos que genera el buscador (tarjetas, avisos, fichas) --- */
+    "opciones en total": ["opsyon an total", "options in total"],
+    "sedes en Santiago y por internet 💻": ["kanpis nan Santiago ak sou entènèt 💻", "campuses in Santiago and online 💻"],
+    "opciones en San Bernardo": ["opsyon nan San Bernardo", "options at San Bernardo"],
+    "ramos distintos": ["kou diferan", "different courses"],
+    "Online (desde tu casa)": ["Online (lakay ou)", "Online (from home)"],
+    "San Bernardo (tu sede)": ["San Bernardo (kanpis ou a)", "San Bernardo (your campus)"],
+    "Diurna": ["Lajounen", "Daytime"],
+    "Vespertina": ["Aswè", "Evening"],
+    "Diurna y vespertina": ["Lajounen ak aswè", "Daytime and evening"],
+    "Semestre por confirmar": ["Semès pou konfime", "Semester to be confirmed"],
+    "Lunes": ["Lendi", "Monday"],
+    "Martes": ["Madi", "Tuesday"],
+    "Miércoles": ["Mèkredi", "Wednesday"],
+    "Jueves": ["Jedi", "Thursday"],
+    "Viernes": ["Vandredi", "Friday"],
+    "Sábado": ["Samdi", "Saturday"],
+    "Domingo": ["Dimanch", "Sunday"],
+    "⚠️ En la oferta no viene el horario de esta opción online. Confírmalo en el portal o por WhatsApp antes de inscribirte.": ["⚠️ Orè opsyon online sa a pa nan òf la. Konfime l nan pòtal la oswa pa WhatsApp anvan w enskri w.", "⚠️ The schedule for this online option is not in the offer. Confirm it in the portal or by WhatsApp before enrolling."],
+    "Horario aún no se sabe: se confirma en el portal": ["Yo poko konnen orè a: yo konfime l nan pòtal la", "Schedule not known yet: it is confirmed in the portal"],
+    "Estás viendo solo ramos": ["W ap wè sèlman kou", "You are seeing only"],
+    "💻 online": ["💻 online", "💻 online"],
+    ": clases": [": klas", " courses: classes"],
+    ", desde tu casa, sin ir a ninguna sede. Necesitas internet y conectarte puntual a la hora del horario, como una clase normal. En la oferta oficial aparecen como": [", lakay ou, san w pa ale nan okenn kanpis. Ou bezwen entènèt epi konekte alè nan lè orè a, tankou yon klas nòmal. Nan òf ofisyèl la yo parèt kòm", ", from home, without going to any campus. You need internet and to connect on time at the scheduled hour, like a normal class. In the official offer they appear as"],
+    "«Sede Virtual Sincrónica»": ["«Sede Virtual Sincrónica»", "“Sede Virtual Sincrónica”"],
+    "🏫 presenciales": ["🏫 an pèsòn", "🏫 in-person courses"],
+    ": vas en persona a la sede que dice cada tarjeta. San Bernardo va primero.": [": ou ale an pèsòn nan kanpis ki sou chak kat. San Bernardo an premye.", ": you go in person to the campus shown on each card. San Bernardo comes first."],
+    "= clases en vivo por internet, desde tu casa: no vas a ninguna sede. 🏫": ["= klas an dirèk sou entènèt, lakay ou: ou pa ale nan okenn kanpis. 🏫", "= live classes online, from home: you do not go to any campus. 🏫"],
+    "= vas a la sede que dice la tarjeta. Si te sirven los dos, deja": ["= ou ale nan kanpis ki sou kat la. Si tou de bon pou ou, kite", "= you go to the campus shown on the card. If both work for you, leave"],
+    "Ahora elige tu carrera en el paso 2": ["Kounye a chwazi pwogram ou a nan etap 2 a", "Now choose your program in step 2"],
+    "y la lista se achica a tus ramos.": ["epi lis la ap vin pi piti ak kou ou yo.", "and the list narrows to your courses."],
+    "Estás viendo": ["W ap wè", "You are seeing"],
+    "solo optativos": ["sèlman kou opsyonèl", "only electives"],
+    "(ramos que tú eliges). Antes de inscribir uno, confirma que te sirva para tu carrera.": ["(kou ou chwazi). Anvan w enskri youn, konfime li bon pou pwogram ou a.", "(courses you choose). Before enrolling in one, confirm it counts for your program."],
+    ". Si no aparece el tuyo, toca": [". Si pa w la pa parèt, touche", ". If yours does not appear, tap"],
+    "para ver también optativos y ramos de semestres anteriores.": ["pou w wè kou opsyonèl ak kou semès anvan yo tou.", "to also see electives and courses from previous semesters."],
+    "¡Bien! Pasas a": ["Byen! W ap pase nan", "Great! You are moving into"],
+    ". Abajo ves primero los ramos de": [". Anba a w ap wè an premye kou", ". Below you first see the courses of"],
+    "y los": ["ak", "and the"],
+    "optativos": ["kou opsyonèl yo", "electives"],
+    "Después van los de": ["Apre sa, kou", "Then come the courses from"],
+    "semestres anteriores": ["semès anvan yo", "previous semesters"],
+    ", por si tienes uno pendiente o reprobado.": [", si w gen youn ki rete oswa w te echwe.", ", in case you have one pending or failed."],
+    "No te mostramos ramos de semestres más adelante que el tuyo.": ["Nou pa montre w kou semès ki pi devan pase pa w la.", "We do not show you courses from semesters ahead of yours."],
+    "Toca el número del semestre al que pasas. Ejemplo: si terminaste 6°, toca": ["Touche nimewo semès w ap pase ladan l la. Egzanp: si w fini 6yèm, touche", "Tap the number of the semester you are moving into. Example: if you finished 6th, tap"],
+    ". Si no estás seguro, no pasa nada: deja": [". Si w pa sèten, pa gen pwoblèm: kite", ". If you are not sure, no problem: leave"],
+    "y sigue con el paso 2.": ["epi kontinye ak etap 2 a.", "and continue with step 2."],
+    "Elige tu carrera (o deja esta opción)": ["Chwazi pwogram ou a (oswa kite opsyon sa a)", "Choose your program (or leave this option)"],
+    "opción para ti": ["opsyon pou ou", "option for you"],
+    "opciones para ti": ["opsyon pou ou", "options for you"],
+    "Estás viendo solo ramos online 💻: clases en vivo por internet, desde tu casa, sin ir a ninguna sede. Fíjate bien en el horario de cada uno: tienes que conectarte a esa hora, como una clase normal.": ["W ap wè sèlman kou online 💻: klas an dirèk sou entènèt, lakay ou, san w pa ale nan okenn kanpis. Gade orè chak kou byen: ou dwe konekte nan lè sa a, tankou yon klas nòmal.", "You are seeing only online 💻 courses: live classes online, from home, without going to any campus. Check each schedule carefully: you must connect at that time, like a normal class."],
+    "Todavía no eliges nada, por eso la lista es larga. Toca tu semestre y tu carrera arriba y se achica sola. San Bernardo siempre va primero.": ["Ou poko chwazi anyen, se poutèt sa lis la long. Touche semès ou ak pwogram ou anwo a epi l ap vin pi piti pou kont li. San Bernardo toujou an premye.", "You have not chosen anything yet, so the list is long. Tap your semester and your program above and it narrows itself. San Bernardo always comes first."],
+    "¿Dónde está": ["Ki kote", "Where is"],
+    "Ver todos los lugares": ["Gade tout kote yo", "See all places"],
+    "aquí no está": ["li pa isit la", "not here"],
+    "aquí no está en ese horario": ["li pa isit la nan orè sa a", "not here at that time"],
+    "Tus filtros escondían": ["Filtè ou yo te kache", "Your filters were hiding"],
+    "Hay más opciones de este ramo en la oferta TAV, pero no calzan con tu": ["Gen plis opsyon kou sa a nan òf TAV la, men yo pa koresponn ak", "There are more options for this course in the TAV offer, but they do not match your chosen"],
+    "carrera, semestre, horario, lugar o tipo de clase (online o presencial)": ["pwogram, semès, orè, kote oswa kalite klas (online oswa an pèsòn)", "program, semester, schedule, place or class type (online or in person)"],
+    "elegidos. Esto pasa mucho si eres de": ["ou te chwazi yo. Sa rive souvan si w nan", "This happens a lot if you are on the"],
+    "malla antigua": ["ansyen plan an", "old study plan"],
+    "o si el ramo está en otra sede. ¿Quieres verlas igual?": ["oswa si kou a nan yon lòt kanpis. Èske w vle wè yo kanmenm?", "or if the course is at another campus. Do you want to see them anyway?"],
+    "Tu ramo": ["Kou ou a", "Your course"],
+    "sí existe": ["egziste vre", "does exist"],
+    "toda la oferta": ["tout òf la", "the whole offer"],
+    "de este ramo": ["kou sa a", "of this course"],
+    "Con lo que elegiste salían": ["Ak sa w te chwazi a, te gen", "With what you chose, there were"],
+    "Incluimos también las opciones que no calzan con tus filtros.": ["Nou mete opsyon ki pa koresponn ak filtè ou yo tou.", "We also include the options that do not match your filters."],
+    "Fíjate en": ["Gade", "Check"],
+    "dónde es": ["ki kote l ye", "where it is"],
+    ", el": [",", ", the"],
+    "horario": ["orè a", "schedule"],
+    "y": ["ak", "and"],
+    "para qué carrera sirve": ["pou ki pwogram li bon", "which program it counts for"],
+    ". Si eres de": [". Si w nan", ". If you are on the"],
+    ", confirma la equivalencia en el Punto Estudiantil o por WhatsApp antes de inscribirlo.": [", konfime ekivalans la nan Punto Estudiantil la oswa pa WhatsApp anvan w enskri l.", ", confirm the equivalence at the Punto Estudiantil or by WhatsApp before enrolling in it."],
+    "Volver a mis filtros": ["Tounen nan filtè mwen yo", "Back to my filters"],
+    "Estos ramos son por internet, desde tu casa: clases en vivo a la hora del horario, sin ir a ninguna sede. En la oferta oficial dicen «Sede Virtual Sincrónica».": ["Kou sa yo sou entènèt, lakay ou: klas an dirèk nan lè orè a, san w pa ale nan okenn kanpis. Nan òf ofisyèl la yo di «Sede Virtual Sincrónica».", "These courses are online, from home: live classes at the scheduled time, without going to any campus. In the official offer they say “Sede Virtual Sincrónica”."],
+    "Fuera de tus filtros": ["Deyò filtè ou yo", "Outside your filters"],
+    "Este ramo es online.": ["Kou sa a online.", "This course is online."],
+    "Clases en vivo por internet, desde tu casa.": ["Klas an dirèk sou entènèt, lakay ou.", "Live classes online, from home."],
+    "No tienes que ir a ninguna sede.": ["Ou pa bezwen ale nan okenn kanpis.", "You do not have to go to any campus."],
+    "En la oferta oficial dice «Sede Virtual Sincrónica»: es lo mismo.": ["Nan òf ofisyèl la li di «Sede Virtual Sincrónica»: se menm bagay la.", "In the official offer it says “Sede Virtual Sincrónica”: it is the same thing."],
+    "¿Dónde es?": ["Ki kote l ye?", "Where is it?"],
+    "(no es en una sede)": ["(li pa nan yon kanpis)", "(it is not at a campus)"],
+    "¿Cómo es?": ["Ki jan l ye?", "How is it?"],
+    "Online:": ["Online:", "Online:"],
+    "te conectas por internet a la hora del horario": ["ou konekte sou entènèt nan lè orè a", "you connect online at the scheduled time"],
+    "Presencial:": ["An pèsòn:", "In person:"],
+    "vas a la sede": ["ou ale nan kanpis la", "you go to the campus"],
+    "Horario por confirmar (mira abajo)": ["Orè pou konfime (gade anba a)", "Schedule to be confirmed (see below)"],
+    "De día y de noche": ["Lajounen ak aswè", "Daytime and evening"],
+    "Conéctate en vivo a estas horas:": ["Konekte an dirèk nan lè sa yo:", "Connect live at these times:"],
+    "Código de esta opción (sección):": ["Kòd opsyon sa a (seksyon):", "Code of this option (section):"],
+    "Profe:": ["Pwofesè:", "Teacher:"],
+    "aún no se sabe": ["yo poko konnen", "not known yet"],
+    "Sirve para:": ["Li bon pou:", "Counts for:"],
+    "aún no se sabe para qué carreras sirve": ["yo poko konnen pou ki pwogram li bon", "not yet known which programs it counts for"],
+    "Ojo: esta opción no calzaba con tu carrera, semestre, horario o tipo de clase (online o presencial) elegidos. Revisa arriba para qué carreras sirve y, si eres de malla antigua, confirma la equivalencia antes de inscribirla.": ["Atansyon: opsyon sa a pa t koresponn ak pwogram, semès, orè oswa kalite klas (online oswa an pèsòn) ou te chwazi yo. Gade anwo a pou ki pwogram li bon epi, si w nan ansyen plan an, konfime ekivalans la anvan w enskri l.", "Careful: this option did not match your chosen program, semester, schedule or class type (online or in person). Check above which programs it counts for and, if you are on the old plan, confirm the equivalence before enrolling in it."],
+    "Quiero este ramo → ver cómo inscribirlo": ["Mwen vle kou sa a → gade ki jan pou m enskri l", "I want this course → see how to enroll"],
+    "✓ Guardado en mi lista": ["✓ Sove nan lis mwen an", "✓ Saved in my list"],
+    "+ Guardar en mi lista": ["+ Sove nan lis mwen an", "+ Save in my list"],
+    "No encontramos nada 😕": ["Nou pa jwenn anyen 😕", "We found nothing 😕"],
+    "Ver todos los lugares donde está": ["Gade tout kote li ye yo", "See all the places where it is"],
+    "Ver de día y de noche": ["Gade lajounen ak aswè", "See daytime and evening"],
+    "Ver online y presencial": ["Gade online ak an pèsòn", "See online and in person"],
+    "Ver todas las carreras": ["Gade tout pwogram yo", "See all programs"],
+    "Ver más opciones (lo recomendado)": ["Gade plis opsyon (sa yo rekòmande a)", "See more options (recommended)"],
+    "Ver todos los semestres": ["Gade tout semès yo", "See all semesters"],
+    "Ya viste todas las opciones. ¿Ninguna te sirve? Pídenos ayuda por WhatsApp.": ["Ou wè tout opsyon yo deja. Okenn pa bon pou ou? Mande nou èd sou WhatsApp.", "You have seen all the options. None works for you? Ask us for help on WhatsApp."],
+    "Resultados de tu búsqueda TAV 2027": ["Rezilta rechèch TAV 2027 ou a", "Your TAV 2027 search results"],
+    "San Bernardo aparece primero.": ["San Bernardo parèt an premye.", "San Bernardo appears first."],
+    "Tu opción elegida. Sigue los pasos de inscripción de la ficha y guarda esta hoja.": ["Opsyon w chwazi a. Swiv etap enskripsyon ki sou fich la epi sove fèy sa a.", "Your chosen option. Follow the enrollment steps on the sheet and save this page."],
+    "Consejeros de Carrera Duoc UC San Bernardo.": ["Konseye Elèv Duoc UC San Bernardo yo.", "Duoc UC San Bernardo Student Representatives."],
+    "En la oferta oficial dice «Sede Virtual Sincrónica»: es lo mismo. Conéctate puntual a la hora del horario.": ["Nan òf ofisyèl la li di «Sede Virtual Sincrónica»: se menm bagay la. Konekte alè nan lè orè a.", "In the official offer it says “Sede Virtual Sincrónica”: it is the same thing. Connect on time at the scheduled hour."],
+    "Código de esta opción (sección)": ["Kòd opsyon sa a (seksyon)", "Code of this option (section)"],
+    "¿De día o de noche?": ["Lajounen oswa aswè?", "Daytime or evening?"],
+    "¿De qué semestre es?": ["Nan ki semès li ye?", "Which semester is it?"],
+    "Profe": ["Pwofesè", "Teacher"],
+    "💻 Online: por internet, en vivo": ["💻 Online: sou entènèt, an dirèk", "💻 Online: over the internet, live"],
+    "🏫 Presencial: vas a la sede": ["🏫 An pèsòn: ou ale nan kanpis la", "🏫 In person: you go to the campus"],
+    "Aún no se sabe": ["Yo poko konnen", "Not known yet"],
+    "Horario · clases en vivo por internet (conéctate puntual)": ["Orè · klas an dirèk sou entènèt (konekte alè)", "Schedule · live classes online (connect on time)"],
+    "Horario": ["Orè", "Schedule"],
+    "En la oferta no viene el horario de esta opción online: confírmalo en el portal oficial o por WhatsApp antes de inscribirte.": ["Orè opsyon online sa a pa nan òf la: konfime l nan pòtal ofisyèl la oswa pa WhatsApp anvan w enskri w.", "The schedule for this online option is not in the offer: confirm it in the official portal or by WhatsApp before enrolling."],
+    "Horario por confirmar en el portal oficial.": ["Orè pou konfime nan pòtal ofisyèl la.", "Schedule to be confirmed in the official portal."],
+    "Cómo inscribirla, paso a paso": ["Ki jan pou w enskri l, pa a pa", "How to enroll in it, step by step"],
+    "Revisa que": ["Verifye", "Check that"],
+    "te sirva para tu carrera y que no tengas bloqueos. Máximo": ["bon pou pwogram ou a epi ou pa gen blokaj. Maksimòm", "counts for your program and that you have no blocks. Maximum"],
+    "2 ramos": ["2 kou", "2 courses"],
+    ". Malla antigua: confirma la equivalencia antes. Esta hoja no te inscribe.": [". Ansyen plan: konfime ekivalans la anvan. Fèy sa a pa enskri w.", ". Old plan: confirm the equivalence first. This sheet does not enroll you."],
+    "Es tu sede.": ["Se kanpis ou a.", "It is your campus."],
+    "Inscríbete el": ["Enskri w", "Enroll on"],
+    "en tu ventana: de día": ["nan lè ki pou ou a: lajounen", "in your window: daytime"],
+    "10:30 a 12:00": ["10:30 rive 12:00", "10:30 to 12:00"],
+    ", de noche": [", aswè", ", evening"],
+    "18:00 a 19:30": ["18:00 rive 19:30", "18:00 to 19:30"],
+    ". Cuidadores acreditados y PAEDIS:": [". Elèv k ap pran swen moun ki akredite ak PAEDIS:", ". Accredited student caregivers and PAEDIS:"],
+    "28 de diciembre, 09:00 a 10:30": ["28 desanm, 09:00 rive 10:30", "December 28, 09:00 to 10:30"],
+    "Este ramo es online 💻.": ["Kou sa a online 💻.", "This course is online 💻."],
+    "No vas a ninguna sede: las clases son en vivo por internet, desde tu casa. Como no es de San Bernardo, se pide por": ["Ou pa ale nan okenn kanpis: klas yo an dirèk sou entènèt, lakay ou. Kòm li pa nan San Bernardo, yo mande l pa", "You do not go to any campus: classes are live online, from home. Since it is not at San Bernardo, it is requested through"],
+    "(o asistida) entre el": ["(oswa ak èd) ant", "(or assisted) between"],
+    "No es tu sede.": ["Se pa kanpis ou a.", "It is not your campus."],
+    "Entra a": ["Ale nan", "Go to"],
+    "con tu cuenta Duoc, busca": ["ak kont Duoc ou a, chèche", "with your Duoc account, search for"],
+    "y elige la sección": ["epi chwazi seksyon", "and choose section"],
+    "En la solicitud escribe: ramo": ["Nan demann nan ekri: kou", "In the request write: course"],
+    ", sede": [", kanpis", ", campus"],
+    "(así dice la oferta oficial para los ramos online)": ["(se konsa òf ofisyèl la di pou kou online yo)", "(that is how the official offer says it for online courses)"],
+    ", sección": [", seksyon", ", section"],
+    "Revisa": ["Verifye", "Check"],
+    "cupos": ["plas yo", "seats"],
+    "y que el horario no se tope con tu otro ramo. Guarda una": ["epi orè a pa frape ak lòt kou ou a. Sove yon", "and that the schedule does not clash with your other course. Save a"],
+    "foto de la confirmación": ["foto konfimasyon an", "photo of the confirmation"],
+    "¿Dudas con esta opción? Escríbenos por WhatsApp al": ["Èske w gen dout sou opsyon sa a? Ekri nou sou WhatsApp nan", "Questions about this option? Message us on WhatsApp at"],
+    "o acércate al Punto Estudiantil.": ["oswa ale nan Punto Estudiantil la.", "or go to the Punto Estudiantil."],
+    "Confirma los cupos y que el ramo te sirva para tu carrera en el portal oficial:": ["Konfime plas yo epi kou a bon pou pwogram ou a nan pòtal ofisyèl la:", "Confirm the seats and that the course counts for your program in the official portal:"],
+    ". Si algo no te calza, escríbenos por WhatsApp al": [". Si gen yon bagay ki pa koresponn, ekri nou sou WhatsApp nan", ". If something does not match, message us on WhatsApp at"],
+    "Cómo inscribir este ramo, paso a paso": ["Ki jan pou w enskri kou sa a, pa a pa", "How to enroll in this course, step by step"],
+    "Ojo: esta página": ["Atansyon: paj sa a", "Careful: this page"],
+    "no te inscribe": ["pa enskri w", "does not enroll you"],
+    ". Solo te ayuda a elegir. Haz esto:": [". Li sèlman ede w chwazi. Fè sa:", ". It only helps you choose. Do this:"],
+    "Revisa que te sirva": ["Verifye li bon pou ou", "Check that it counts for you"],
+    "para tu carrera y que no tengas bloqueos. Máximo": ["pou pwogram ou a epi ou pa gen blokaj. Maksimòm", "for your program and that you have no blocks. Maximum"],
+    "Eres de": ["Ou nan", "You are on the"],
+    ": confirma primero la": [": konfime an premye", ": first confirm the"],
+    "equivalencia": ["ekivalans la", "equivalence"],
+    "en el Punto Estudiantil o por WhatsApp.": ["nan Punto Estudiantil la oswa pa WhatsApp.", "at the Punto Estudiantil or by WhatsApp."],
+    "Si eres de": ["Si w nan", "If you are on the"],
+    ", confirma la equivalencia en el Punto Estudiantil o por WhatsApp.": [", konfime ekivalans la nan Punto Estudiantil la oswa pa WhatsApp.", ", confirm the equivalence at the Punto Estudiantil or by WhatsApp."],
+    "Entra al portal": ["Ale nan pòtal la", "Go to the portal"],
+    "en tu ventana:": ["nan lè ki pou ou a:", "in your window:"],
+    ", con tu cuenta Duoc. Busca": [", ak kont Duoc ou a. Chèche", ", with your Duoc account. Search for"],
+    "En la solicitud escribe:": ["Nan demann nan ekri:", "In the request write:"],
+    "ramo": ["kou", "course"],
+    "Revisa cupos": ["Verifye plas yo", "Check seats"],
+    "✓ Guardado en mi lista (toca para quitarlo)": ["✓ Sove nan lis mwen an (touche pou retire l)", "✓ Saved in my list (tap to remove it)"],
+    "+ Guardar en mi lista (máximo 2)": ["+ Sove nan lis mwen an (maksimòm 2)", "+ Save in my list (maximum 2)"],
+    "😕 No entiendo · Ayuda por WhatsApp": ["😕 Mwen pa konprann · Èd sou WhatsApp", "😕 I do not understand · Help on WhatsApp"],
+    "¿Algo no te quedó claro? Escríbenos al": ["Èske gen yon bagay ki pa klè pou ou? Ekri nou nan", "Is something not clear? Message us at"],
+    "o acércate al Punto Estudiantil. Te ayudamos con calma. 💙": ["oswa ale nan Punto Estudiantil la. N ap ede w trankil. 💙", "or go to the Punto Estudiantil. We will help you calmly. 💙"],
+    "⚠️ Ojo: estos 2 ramos se topan en horario. Elige otro horario para uno de ellos.": ["⚠️ Atansyon: 2 kou sa yo frape nan orè. Chwazi yon lòt orè pou youn ladan yo.", "⚠️ Careful: these 2 courses clash in schedule. Choose another schedule for one of them."],
+    "✓ Bien: los horarios no se topan.": ["✓ Byen: orè yo pa frape.", "✓ Good: the schedules do not clash."],
+    "Puedes guardar 1 ramo más. Guardar no es inscribir.": ["Ou ka sove 1 kou anplis. Sove se pa enskri.", "You can save 1 more course. Saving is not enrolling."],
+    "Ya guardaste 2 (el máximo)": ["Ou sove 2 deja (maksimòm nan)", "You already saved 2 (the maximum)"],
+    "Texto copiado. Pégalo en los grupos de WhatsApp de tu carrera ✓": ["Tèks la kopye. Kole l nan gwoup WhatsApp pwogram ou a ✓", "Text copied. Paste it in your program WhatsApp groups ✓"],
+    "No se pudo copiar automáticamente. Mantén presionado el texto para copiarlo.": ["Nou pa t ka kopye l otomatikman. Kenbe tèks la peze pou w kopye l.", "It could not be copied automatically. Press and hold the text to copy it."],
+    "Tu ramo reprobado va primero.": ["Kou w te echwe a an premye.", "Your failed course comes first."],
+    "Haz esto:": ["Fè sa:", "Do this:"],
+    "en el paso 1 toca el semestre al que pasas;": ["nan etap 1 a touche semès w ap pase ladan l la;", "in step 1 tap the semester you are moving into;"],
+    "en el paso 2 elige tu carrera;": ["nan etap 2 a chwazi pwogram ou a;", "in step 2 choose your program;"],
+    "busca tu ramo en la lista (va a decir «puede ser un pendiente») o escribe su nombre en el paso 3. Si está en San Bernardo, elige esa opción.": ["chèche kou ou a nan lis la (l ap di «li ka yon kou ki rete») oswa ekri non l nan etap 3 a. Si l nan San Bernardo, chwazi opsyon sa a.", "look for your course in the list (it will say “may be a pending one”) or write its name in step 3. If it is at San Bernardo, choose that option."],
+    "Adelanta con calma.": ["Pran devan trankil.", "Get ahead calmly."],
+    "elige tu carrera y tu horario;": ["chwazi pwogram ou ak orè w;", "choose your program and your schedule;"],
+    "mira primero los ramos que dicen «es de tu semestre». Las clases de verano son intensivas (4 de enero al 8 de febrero): no te sobrecargues.": ["gade an premye kou ki di «li nan semès ou a». Klas ete yo entansif (4 janvye rive 8 fevriye): pa chaje tèt ou twòp.", "first look at the courses that say “it is from your semester”. Summer classes are intensive (January 4 to February 8): do not overload yourself."],
+    "Un optativo es un ramo que tú eliges.": ["Yon kou opsyonèl se yon kou ou chwazi.", "An elective is a course you choose."],
+    "en el paso 1 toca el botón": ["nan etap 1 a touche bouton", "in step 1 tap the"],
+    ";": [";", " button;"],
+    "elige el que más te guste o te acomode. Algunos son": ["chwazi sa w pi renmen oswa ki pi bon pou ou a. Gen kèk ki", "choose the one you like most or that suits you best. Some are"],
+    "(desde tu casa): en el paso 2 puedes pedir solo online o solo presencial. Antes de inscribirlo, confirma que te sirva para tu carrera.": ["(lakay ou): nan etap 2 a ou ka mande sèlman online oswa sèlman an pèsòn. Anvan w enskri l, konfime li bon pou pwogram ou a.", "(from home): in step 2 you can ask for only online or only in person. Before enrolling in it, confirm it counts for your program."],
+    "✓ Soy de malla antigua": ["✓ Mwen nan ansyen plan an", "✓ I am on the old plan"],
+    "Listo. Cuando pidas ayuda por WhatsApp, el mensaje va a decir que eres de": ["Pare. Lè w mande èd sou WhatsApp, mesaj la ap di ou nan", "Done. When you ask for help on WhatsApp, the message will say you are on the"],
+    ", para que te confirmen la equivalencia.": [", pou yo konfime ekivalans la ba ou.", ", so they confirm the equivalence for you."],
+    "Revisa tu número: debe tener 9 dígitos y empezar con 9. Ejemplo: 9 1234 5678.": ["Verifye nimewo ou a: li dwe gen 9 chif epi kòmanse ak 9. Egzanp: 9 1234 5678.", "Check your number: it must have 9 digits and start with 9. Example: 9 1234 5678."],
+    /* Atributos (placeholder, aria-label, alt) */
+    "Buscar un ramo por su nombre": ["Chèche yon kou pa non l", "Search for a course by name"],
+    "Clases online o presenciales": ["Klas online oswa an pèsòn", "Online or in-person classes"],
+    "Cómo filtrar por semestre": ["Ki jan pou filtre pa semès", "How to filter by semester"],
+    "Escribe el nombre, ej.: cálculo": ["Ekri non an, egzanp: cálculo", "Write the name, e.g.: cálculo"],
+    "Filtrar por carrera": ["Filtre pa pwogram", "Filter by program"],
+    "Ir a cada paso del buscador": ["Ale nan chak etap rechèch la", "Go to each step of the finder"],
+    "Jornada que necesitas": ["Orè w bezwen an", "Schedule you need"],
+    "Logo Consejeros de Carrera Duoc UC San Bernardo": ["Logo Konseye Elèv Duoc UC San Bernardo yo", "Duoc UC San Bernardo Student Representatives logo"],
+    "Tu objetivo en la TAV": ["Objektif ou nan TAV la", "Your goal in TAV"]
+  };
+  D["💻 Online · desde tu casa"] = ["💻 Online · lakay ou", "💻 Online · from home"];
+  D["💻 Online (desde tu casa)"] = ["💻 Online (lakay ou)", "💻 Online (from home)"];
+
+  function idx(){ return lang === "ht" ? 0 : 1; }
+  function pick(pair){ return pair[idx()]; }
+  function jornadaTxtTr(s){
+    if(!s) return "";
+    var map = {
+      " de día o de noche": [" lajounen oswa aswè", " daytime or evening"],
+      " de día": [" lajounen", " in the daytime"],
+      " de noche": [" aswè", " in the evening"]
+    };
+    return map[s] ? pick(map[s]) : s;
+  }
+  function semPrefixTr(s){
+    if(!s) return "";
+    var m;
+    if(s === "Solo optativos. ") return pick(["Sèlman kou opsyonèl. ", "Only electives. "]);
+    m = s.match(/^Solo ramos de (\d°) semestre\. $/);
+    if(m) return pick(["Sèlman kou semès " + m[1] + ". ", "Only semester " + m[1] + " courses. "]);
+    m = s.match(/^Pasas a (\d°): primero van tus ramos y los optativos, después los pendientes\. $/);
+    if(m) return pick([
+      "W ap pase nan " + m[1] + ": kou ou yo ak kou opsyonèl yo an premye, apre sa kou ki rete yo. ",
+      "You are moving into " + m[1] + ": your courses and electives first, then the pending ones. "]);
+    return s;
+  }
+  function sedeLabelsTr(s){
+    return s.replace(/Online \(desde tu casa\)/g, pick(["Online (lakay ou)", "Online (from home)"]));
+  }
+  function filtrosTr(s){
+    return s.split(" · ").map(function(part){
+      var m;
+      if(part === "solo optativos") return pick(["sèlman kou opsyonèl", "only electives"]);
+      m = part.match(/^solo (\d°) semestre$/);
+      if(m) return pick(["sèlman kou semès " + m[1], "only semester " + m[1] + " courses"]);
+      m = part.match(/^pasas a (\d°)$/);
+      if(m) return pick(["w ap pase nan " + m[1], "moving into " + m[1]]);
+      if(part.indexOf("carrera: ") === 0) return pick(["pwogram: ", "program: "]) + part.slice(9);
+      if(part === "solo online 💻 (desde tu casa)") return pick(["sèlman online 💻 (lakay ou)", "only online 💻 (from home)"]);
+      if(part === "solo presencial 🏫") return pick(["sèlman an pèsòn 🏫", "only in person 🏫"]);
+      if(part === "horario de día") return pick(["orè lajounen", "daytime schedule"]);
+      if(part === "horario de noche") return pick(["orè aswè", "evening schedule"]);
+      if(part === "cualquier horario") return pick(["nenpòt orè", "any schedule"]);
+      if(part.indexOf("buscaste: ") === 0) return pick(["ou te chèche: ", "you searched: "]) + part.slice(10);
+      return part;
+    }).join(" · ");
+  }
+  function nivelTr(s){
+    var m = s.match(/^Semestre (\d°(?: y \d°)?)( · Optativo)?$/);
+    if(!m) return s === "Optativo" ? pick(D["Optativo"]) : s;
+    var nums = m[1].replace(" y ", pick([" ak ", " and "]));
+    return pick(["Semès ", "Semester "]) + nums + (m[2] ? pick([" · Kou opsyonèl", " · Elective"]) : "");
+  }
+  function horariosTr(s){
+    if(s === "horario por confirmar") return pick(["orè pou konfime", "schedule to be confirmed"]);
+    var days = {Lu:["Lendi","Monday"],Ma:["Madi","Tuesday"],Mi:["Mèkredi","Wednesday"],
+      Ju:["Jedi","Thursday"],Vi:["Vandredi","Friday"],Sa:["Samdi","Saturday"],Do:["Dimanch","Sunday"]};
+    return s.replace(/\b(Lu|Ma|Mi|Ju|Vi|Sa|Do)\b/g, function(d){ return pick(days[d]); });
+  }
+
+  /* Frases con datos adentro (números, nombres buscados, etc.) */
+  var P = [
+    [/^Semestre \d°(?: y \d°)?(?: · Optativo)?$/, function(m){ return nivelTr(m[0]); }],
+    [/^Solo (\d°)$/, function(m){ return pick(["Sèlman ", "Only "]) + m[1]; }],
+    [/^solo ramos de (\d°) semestre$/, function(m){
+      return pick(["sèlman kou semès " + m[1], "only semester " + m[1] + " courses"]); }],
+    [/^★ Es de tu semestre \((\d°)\)$/, function(m){
+      return pick(["★ Li nan semès ou a (" + m[1] + ")", "★ It is from your semester (" + m[1] + ")"]); }],
+    [/^(.+) · puede ser un pendiente$/, function(m){
+      return nivelTr(m[1]) + pick([" · li ka yon kou ki rete", " · may be a pending one"]); }],
+    [/^(.+) · \+(\d+) carreras más$/, function(m){
+      return m[1] + pick([" · +" + m[2] + " pwogram anplis", " · +" + m[2] + " more programs"]); }],
+    [/^(\d+) (opción|opciones)(?: · (Diurna|Vespertina))?$/, function(m){
+      var j = m[3] ? " · " + pick(D[m[3]]) : "";
+      return m[1] + pick([" opsyon", m[1] === "1" ? " option" : " options"]) + j; }],
+    [/^de «(.+)»$/, function(m){ return pick(["nan «" + m[1] + "»", "of “" + m[1] + "”"]); }],
+    [/^Ver igual \((\d+)\)$/, function(m){
+      return pick(["Wè yo kanmenm (" + m[1] + ")", "See them anyway (" + m[1] + ")"]); }],
+    [/^, así que te mostramos igual todas las de «(.+)»\.$/, function(m){
+      return pick([", kidonk n ap montre w tout opsyon «" + m[1] + "» yo kanmenm.",
+        ", so we show you all the “" + m[1] + "” options anyway."]); }],
+    [/^0 opciones$/, function(){ return pick(["0 opsyon", "0 options"]); }],
+    [/^Ver más opciones \(quedan ([\d.]+)\)$/, function(m){
+      return pick(["Wè plis opsyon (rete " + m[1] + ")", "See more options (" + m[1] + " left)"]); }],
+    [/^Con tus filtros salían 0, pero tu ramo sí existe en la oferta TAV\. Te mostramos todas las opciones de «(.+)» para que no te quedes sin verlo\. Revisa el lugar, el horario y para qué carrera sirve cada una\.$/,
+      function(m){ return pick([
+        "Ak filtè ou yo te gen 0, men kou ou a egziste vre nan òf TAV la. N ap montre w tout opsyon «" + m[1] + "» yo pou w pa rete san wè l. Verifye kote a, orè a ak pou ki pwogram chak opsyon bon.",
+        "With your filters there were 0, but your course does exist in the TAV offer. We show you all the “" + m[1] + "” options so you do not miss it. Check the place, the schedule and which program each one counts for."]); }],
+    [/^Estás viendo todas las opciones de «(.+)» en la oferta TAV, también las que no calzan con tu carrera, semestre u horario\. Esas van marcadas «fuera de tus filtros»\.$/,
+      function(m){ return pick([
+        "W ap wè tout opsyon «" + m[1] + "» yo nan òf TAV la, menm sa ki pa koresponn ak pwogram ou, semès ou oswa orè w yo. Yo make «deyò filtè ou yo».",
+        "You are seeing all the “" + m[1] + "” options in the TAV offer, including those that do not match your program, semester or schedule. Those are marked “outside your filters”."]); }],
+    [/^Estás viendo solo (.+)\. Para ver los demás lugares, toca ese botón de nuevo o «Ver todos los lugares»\.$/,
+      function(m){ return pick([
+        "W ap wè sèlman " + sedeLabelsTr(m[1]) + ". Pou w wè lòt kote yo, touche bouton sa a ankò oswa «Gade tout kote yo».",
+        "You are seeing only " + sedeLabelsTr(m[1]) + ". To see the other places, tap that button again or “See all places”."]); }],
+    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°: primero van tus ramos y los optativos, después los pendientes\. )?Ojo: esto no está en San Bernardo( de día o de noche| de día| de noche)\. Sí está en: (.+)\. Puedes elegir igual uno de esos lugares\.$/,
+      function(m){ return semPrefixTr(m[1] || "") + pick([
+        "Atansyon: sa a pa nan San Bernardo" + jornadaTxtTr(m[2]) + ". Li nan: " + sedeLabelsTr(m[3]) + ". Ou ka chwazi youn nan kote sa yo kanmenm.",
+        "Careful: this is not at San Bernardo" + jornadaTxtTr(m[2]) + ". It is at: " + sedeLabelsTr(m[3]) + ". You can still choose one of those places."]); }],
+    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°: primero van tus ramos y los optativos, después los pendientes\. )?Hay opciones en (\d+) (?:lugar|lugares)( de día o de noche| de día| de noche)\. San Bernardo va primero, con (\d+) (?:opción|opciones)\.$/,
+      function(m){ return semPrefixTr(m[1] || "") + pick([
+        "Gen opsyon nan " + m[2] + " kote" + jornadaTxtTr(m[3]) + ". San Bernardo an premye, ak " + m[4] + " opsyon.",
+        "There are options in " + m[2] + (m[2] === "1" ? " place" : " places") + jornadaTxtTr(m[3]) + ". San Bernardo comes first, with " + m[4] + (m[4] === "1" ? " option." : " options.")]); }],
+    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°: primero van tus ramos y los optativos, después los pendientes\. )?No encontramos nada( de día o de noche| de día| de noche) con lo que elegiste\. Abajo te damos ideas para probar\.$/,
+      function(m){ return semPrefixTr(m[1] || "") + pick([
+        "Nou pa jwenn anyen" + jornadaTxtTr(m[2]) + " ak sa w te chwazi a. Anba a nou ba w lide pou w eseye.",
+        "We found nothing" + jornadaTxtTr(m[2]) + " with what you chose. Below we give you ideas to try."]); }],
+    [/^Estos son los lugares donde hay opciones( de día o de noche| de día| de noche)\. No tienes que tocar nada aquí: baja y elige la opción que te acomode\. Solo toca un lugar si quieres ver únicamente ese\.$/,
+      function(m){ return pick([
+        "Sa yo se kote ki gen opsyon" + jornadaTxtTr(m[1]) + " yo. Ou pa bezwen touche anyen isit la: desann epi chwazi opsyon ki bon pou ou a. Touche yon kote sèlman si w vle wè sèlman kote sa a.",
+        "These are the places where there are options" + jornadaTxtTr(m[1]) + ". You do not have to tap anything here: scroll down and choose the option that suits you. Tap a place only if you want to see just that one."]); }],
+    [/^Tranqui: tu ramo sí existe, pero no en el lugar que elegiste\. Toca el botón amarillo para ver todos los lugares donde está\.$/,
+      function(){ return pick([
+        "Pa enkyete w: kou ou a egziste vre, men pa nan kote w te chwazi a. Touche bouton jòn nan pou w wè tout kote li ye yo.",
+        "Relax: your course does exist, but not in the place you chose. Tap the yellow button to see all the places where it is."]); }],
+    [/^No es tu culpa: con lo que elegiste \((.+)\) no hay ramos( de día o de noche| de día| de noche)\. Buscamos «(.+)» en toda la oferta y no apareció: puede que en la malla vigente se llame distinto o tenga otra sigla, sobre todo si eres de malla antigua\. Prueba con una palabra más corta, con la sigla, o pídenos ayuda y confirmamos la equivalencia contigo\.$/,
+      function(m){ return pick([
+        "Se pa fòt ou: ak sa w te chwazi a (" + filtrosTr(m[1]) + ") pa gen kou" + jornadaTxtTr(m[2]) + ". Nou te chèche «" + m[3] + "» nan tout òf la epi li pa t parèt: petèt nan plan aktyèl la li gen yon lòt non oswa yon lòt kòd, sitou si w nan ansyen plan an. Eseye ak yon mo ki pi kout, ak kòd la, oswa mande nou èd epi n ap konfime ekivalans la avè w.",
+        "It is not your fault: with what you chose (" + filtrosTr(m[1]) + ") there are no courses" + jornadaTxtTr(m[2]) + ". We searched for “" + m[3] + "” in the whole offer and it did not appear: in the current plan it may have a different name or code, especially if you are on the old plan. Try a shorter word, the code, or ask us for help and we will confirm the equivalence with you."]); }],
+    [/^No es tu culpa: con lo que elegiste \((.+)\) no hay ramos( de día o de noche| de día| de noche)\. Prueba una de estas ideas, de a una:$/,
+      function(m){ return pick([
+        "Se pa fòt ou: ak sa w te chwazi a (" + filtrosTr(m[1]) + ") pa gen kou" + jornadaTxtTr(m[2]) + ". Eseye youn nan lide sa yo, youn apre lòt:",
+        "It is not your fault: with what you chose (" + filtrosTr(m[1]) + ") there are no courses" + jornadaTxtTr(m[2]) + ". Try one of these ideas, one at a time:"]); }],
+    [/^([\d.]+) opción\(es\)(?: · en esta hoja van las primeras (\d+); descarga la lista para Excel para verlas todas)? · Ayuda por WhatsApp:$/,
+      function(m){ return pick([
+        m[1] + " opsyon" + (m[2] ? " · sou fèy sa a gen " + m[2] + " premye yo; telechaje lis la pou Excel pou w wè yo tout" : "") + " · Èd sou WhatsApp:",
+        m[1] + " option(s)" + (m[2] ? " · this sheet shows the first " + m[2] + "; download the Excel list to see them all" : "") + " · Help on WhatsApp:"]); }],
+    [/^Lo que elegiste: (.+)\. San Bernardo aparece primero\.$/,
+      function(m){ return pick([
+        "Sa w te chwazi a: " + filtrosTr(m[1]) + ". San Bernardo parèt an premye.",
+        "What you chose: " + filtrosTr(m[1]) + ". San Bernardo appears first."]); }],
+    [/^([\d.]+) opción\(es\) en la hoja(?: \(se imprimen las primeras (\d+); la lista para Excel trae todas\))?\. Abajo ves la hoja tal como saldrá impresa: una tarjeta por opción, fácil de leer en el celular y en papel\.$/,
+      function(m){ return pick([
+        m[1] + " opsyon sou fèy la" + (m[2] ? " (yo enprime " + m[2] + " premye yo; lis Excel la gen yo tout)" : "") + ". Anba a w ap wè fèy la jan l ap soti enprime a: yon kat pou chak opsyon, fasil pou li sou telefòn ak sou papye.",
+        m[1] + " option(s) on the sheet" + (m[2] ? " (the first " + m[2] + " print; the Excel list has them all)" : "") + ". Below you see the sheet just as it will print: one card per option, easy to read on your phone and on paper."]); }],
+    [/^No esperes la ventana de (.+): pide este ramo por$/,
+      function(m){ return pick([
+        "Pa tann lè " + m[1] + " la: mande kou sa a pa",
+        "Do not wait for the " + m[1] + " window: request this course through"]); }],
+    [/^y que el horario \((.+)\) no se tope con tu otro ramo\. Guarda una$/,
+      function(m){ return pick([
+        "epi orè a (" + horariosTr(m[1]) + ") pa frape ak lòt kou ou a. Sove yon",
+        "and that the schedule (" + horariosTr(m[1]) + ") does not clash with your other course. Save a"]); }],
+    [/^· (De día y de noche|De día|De noche)$/,
+      function(m){ return "· " + pick(D[m[1]]); }],
+    [/^(.*) · 💻 Online, desde tu casa · (.+)$/,
+      function(m){ return m[1] + pick([" · 💻 Online, lakay ou · ", " · 💻 Online, from home · "]) + m[2]; }],
+    [/^(.*) · 🏫 (.+) · (.+)$/,
+      function(m){ return m[1] + " · 🏫 " + m[2] + " · " + m[3]; }]
+  ];
+
+  var origText = new WeakMap();
+  var origAttr = new WeakMap();
+  var origHref = new WeakMap();
+  var WA_NOTES = { ht: "\n(Mwen pale kreyòl ayisyen.)", en: "\n(I speak English.)" };
+
+  function coreOf(s){ return s.replace(/\s+/g, " ").trim(); }
+  function translateCore(core){
+    if(D[core]) return pick(D[core]);
+    for(var i = 0; i < P.length; i++){
+      var m = core.match(P[i][0]);
+      if(m) return P[i][1](m);
+    }
+    return null;
+  }
+  function skipped(el){
+    return !el || (el.closest && el.closest("[data-no-i18n],script,style"));
+  }
+  function applyText(node){
+    if(skipped(node.parentElement)) return;
+    if(lang === "es"){
+      if(origText.has(node)){ node.nodeValue = origText.get(node); origText.delete(node); }
+      return;
+    }
+    var original = origText.has(node) ? origText.get(node) : node.nodeValue;
+    var core = coreOf(original || "");
+    if(!core) return;
+    var tr = translateCore(core);
+    if(tr == null) return;
+    if(!origText.has(node)) origText.set(node, original);
+    var lead = (original.match(/^\s*/) || [""])[0];
+    var trail = (original.match(/\s*$/) || [""])[0];
+    node.nodeValue = lead + tr + trail;
+  }
+  function applyAttrs(el){
+    if(!el.getAttribute || skipped(el)) return;
+    ["placeholder", "aria-label", "alt", "title"].forEach(function(name){
+      var val = el.getAttribute(name);
+      if(val == null) return;
+      var store = origAttr.get(el) || {};
+      if(lang === "es"){
+        if(store[name] != null){ el.setAttribute(name, store[name]); delete store[name]; origAttr.set(el, store); }
+        return;
+      }
+      var original = store[name] != null ? store[name] : val;
+      var tr = translateCore(coreOf(original));
+      if(tr == null) return;
+      store[name] = original; origAttr.set(el, store);
+      el.setAttribute(name, tr);
+    });
+    /* Enlaces de ayuda: el mensaje sigue en español para quien responde,
+       pero avisa en qué idioma habla el alumno. */
+    if(el.tagName === "A"){
+      var href = el.getAttribute("href") || "";
+      if(href.indexOf("https://wa.me/56956987690?text=") === 0 || origHref.has(el)){
+        if(lang === "es"){
+          if(origHref.has(el)){ el.setAttribute("href", origHref.get(el)); origHref.delete(el); }
+        } else {
+          var base = origHref.has(el) ? origHref.get(el) : href;
+          if(!origHref.has(el)) origHref.set(el, base);
+          var text = decodeURIComponent(base.split("?text=")[1] || "");
+          Object.keys(WA_NOTES).forEach(function(k){ text = text.split(WA_NOTES[k]).join(""); });
+          el.setAttribute("href", "https://wa.me/56956987690?text=" +
+            encodeURIComponent(text + WA_NOTES[lang]));
+        }
+      }
+    }
+  }
+  function walk(root){
+    if(!root) return;
+    if(root.nodeType === 3){ applyText(root); return; }
+    if(root.nodeType !== 1) return;
+    applyAttrs(root);
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [], n;
+    while((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(applyText);
+    if(root.querySelectorAll){
+      root.querySelectorAll("[placeholder],[aria-label],[alt],[title],a[href]").forEach(applyAttrs);
+    }
+  }
+
+  var noteEl = document.getElementById("langNote");
+  var segBtns = document.querySelectorAll(".langseg button[data-lang]");
+  function setLang(l){
+    lang = (l === "ht" || l === "en") ? l : "es";
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    if(noteEl) noteEl.textContent = NOTES[lang];
+    segBtns.forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+    walk(document.body);
+  }
+  segBtns.forEach(function(b){
+    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+  });
+
+  /* Todo lo que el buscador dibuja después (tarjetas, fichas, avisos)
+     se traduce al aparecer. */
+  new MutationObserver(function(mutations){
+    if(lang === "es") return;
+    mutations.forEach(function(mu){
+      mu.addedNodes.forEach(function(node){ walk(node); });
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  var nav = (navigator.language || "es").toLowerCase();
+  setLang(nav.indexOf("ht") === 0 ? "ht" : (nav.indexOf("en") === 0 ? "en" : "es"));
 })();
 </script>
 </body>
