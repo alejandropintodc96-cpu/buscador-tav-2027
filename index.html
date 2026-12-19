@@ -402,6 +402,41 @@
     #printOverlay .no-print{display:none !important}
   }
 
+
+  /* ¿Dónde es tu ramo? 3 casos claros para alumnos */
+  .where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .where-card{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0;overflow-wrap:break-word}
+  .where-card.sb{border-color:var(--yellow)}
+  .where-card.otra{border-color:var(--blue)}
+  .where-card.online{border-color:var(--cyan);background:linear-gradient(180deg,#06231f,var(--panel) 55%)}
+  .where-card .wicon{font-size:42px;line-height:1;margin-bottom:12px}
+  .where-card h3{margin:0 0 6px;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:32px;line-height:1}
+  .where-card.sb h3{color:var(--yellow)} .where-card.otra h3{color:#4d94ff} .where-card.online h3{color:var(--cyan)}
+  .where-card .wsub{margin:0 0 16px;color:var(--muted);font-size:16.5px;line-height:1.45;font-weight:600}
+  .where-card dl{margin:0;display:grid;gap:12px}
+  .where-card dt{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:17px;color:var(--dim)}
+  .where-card dd{margin:2px 0 0;color:var(--muted);font-size:16.5px;line-height:1.5}
+  .where-card dd strong{color:#fff}
+  .where-card a{color:var(--cyan);font-weight:800}
+  .timeline{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+  .timeline li{display:flex;gap:16px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+  .timeline .tdate{flex:0 0 150px;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:24px;line-height:1.05;color:var(--yellow)}
+  .timeline .tbody{color:var(--muted);font-size:16.5px;line-height:1.5;font-weight:600;min-width:0}
+  .timeline .tbody strong{color:#fff}
+  .share-student{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px}
+  .share-student h3{margin:0 0 6px;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:32px;line-height:1}
+  .share-student h3 .y{color:var(--yellow)}
+  .share-student p{margin:0 0 16px;color:var(--muted);font-size:16.5px;line-height:1.5}
+  .share-student .btn{margin-top:16px;width:100%}
+  .reassure a{background:#0d2417;border:1.5px solid #1d5c3a;color:#b9f2d2;border-radius:999px;padding:10px 17px;font-weight:800;font-size:15.5px;text-decoration:none}
+  @media (max-width:860px){.where{grid-template-columns:1fr}}
+  @media (max-width:640px){
+    .where-card{padding:20px}
+    .timeline li{flex-direction:column;gap:4px;padding:15px 16px}
+    .timeline .tdate{flex:none;font-size:26px}
+    .share-student{padding:18px;border-radius:20px}
+    .reassure a{font-size:14.5px;padding:9px 14px}
+  }
   @media (max-width:860px){
     .grid,.channels,.share,.links,.dates,.filters2{grid-template-columns:1fr}
     .hero .sun{width:96px;top:6px}
@@ -536,7 +571,7 @@
       <span>✓ No necesitas descargar nada</span>
       <span>✓ Funciona en iPhone y Android</span>
       <span>✓ Si te equivocas, puedes volver atrás</span>
-      <span>💻 También hay ramos online, desde tu casa</span>
+      <a href="#donde">💻 ¿Ramo online? Es desde tu casa →</a>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -700,44 +735,58 @@
     </div>
   </section>
 
-  <!-- FECHAS -->
-  <section aria-labelledby="fechas">
-    <h2 id="fechas">Fechas <span class="y">clave</span></h2>
-    <p class="sub">Estas son las fechas importantes. Busca tu ramo antes, con calma, y el día que te toque inscribirte solo tendrás que elegirlo en el portal.</p>
-    <div class="dates">
-      <article class="date main">
-        <div class="when">29 de diciembre</div>
-        <p class="what">Este día te toca inscribirte si estudias en <strong>San Bernardo</strong>, en el horario de tu jornada:</p>
-        <span class="pill">Diurna 10:30–12:00</span><span class="pill">Vespertina 18:00–19:30</span>
+  <!-- ¿DÓNDE ES? + FECHAS (para alumnos) -->
+  <section aria-labelledby="donde">
+    <h2 id="donde">¿Dónde es <span class="y">tu ramo?</span></h2>
+    <p class="sub">Fíjate en la tarjeta de tu ramo: ahí dice dónde es. Hay solo 3 casos, y cada uno se inscribe distinto. Busca el tuyo aquí abajo.</p>
+    <div class="where">
+      <article class="where-card sb">
+        <div class="wicon" aria-hidden="true">🏫</div>
+        <h3>En San Bernardo</h3>
+        <p class="wsub">Clases presenciales en tu sede. Vas en persona.</p>
+        <dl>
+          <div><dt>¿Dónde vas?</dt><dd>A la <strong>sede San Bernardo</strong>, en el horario de tu tarjeta.</dd></div>
+          <div><dt>¿Cómo te inscribes?</dt><dd>En el <a href="https://inscripciones.duoc.cl/TAV/" target="_blank" rel="noopener">portal oficial TAV</a>, el día y la hora que te toca según tu jornada.</dd></div>
+          <div><dt>¿Cuándo?</dt><dd><strong>29 de diciembre</strong><br>De día: 10:30–12:00<br>De noche: 18:00–19:30</dd></div>
+        </dl>
       </article>
-      <article class="date">
-        <div class="when">28 de diciembre</div>
-        <p class="what"><strong>Horario especial</strong> solo para estudiantes cuidadores acreditados y PAEDIS: se inscriben un día antes.</p>
-        <span class="pill">09:00–10:30</span>
+      <article class="where-card otra">
+        <div class="wicon" aria-hidden="true">🚌</div>
+        <h3>En otra sede</h3>
+        <p class="wsub">Clases presenciales, pero en otra sede de Santiago. Vas en persona a esa sede.</p>
+        <dl>
+          <div><dt>¿Dónde vas?</dt><dd>A la sede que dice tu tarjeta, por ejemplo <strong>San Joaquín</strong>. Revisa bien el lugar antes de elegir.</dd></div>
+          <div><dt>¿Cómo te inscribes?</dt><dd><strong>No esperes</strong> el día de inscripción de esa sede. Se pide por <strong>solicitud en línea</strong> (o asistida).</dd></div>
+          <div><dt>¿Cuándo?</dt><dd>Entre el <strong>30 de diciembre y el 6 de enero</strong>.</dd></div>
+        </dl>
       </article>
-      <article class="date">
-        <div class="when">4 ene – 8 feb</div>
-        <p class="what"><strong>Clases de verano.</strong> Son intensivas, por eso solo puedes inscribir <strong>máximo 2 ramos</strong>.</p>
-        <span class="pill">Verano 2027</span>
+      <article class="where-card online">
+        <div class="wicon" aria-hidden="true">💻</div>
+        <h3>Online, desde tu casa</h3>
+        <p class="wsub">Sin sede: no vas a ningún lugar. En la oferta oficial dice «Sede Virtual Sincrónica».</p>
+        <dl>
+          <div><dt>¿Dónde vas?</dt><dd>A ningún lugar: te conectas <strong>desde tu casa</strong>, en vivo por internet, a la hora del horario.</dd></div>
+          <div><dt>¿Cómo te inscribes?</dt><dd>Como no es de San Bernardo, se pide por <strong>solicitud en línea</strong> (o asistida).</dd></div>
+          <div><dt>¿Cuándo?</dt><dd>Entre el <strong>30 de diciembre y el 6 de enero</strong>.</dd></div>
+        </dl>
       </article>
     </div>
-    <p class="sem-help" style="margin-top:18px"><strong>¿Tu ramo está en otra sede o es online 💻?</strong> No esperes la ventana de esa sede. Pídelo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.</p>
-  </section>
 
-  <!-- TUTORES -->
-  <section aria-labelledby="tutores">
-    <h2 id="tutores">¡Hola, <span class="y">tutores!</span></h2>
-    <p class="sub">Contamos con ustedes para dar a conocer este servicio entre sus tutorados —y entre sus propios compañeros— y apoyarlos para que lleguen bien preparados al proceso de inscripción de la TAV 2027. ¡Muchas gracias por su colaboración! 💙</p>
-    <div class="share">
-      <ul class="checklist">
-        <li><span class="tick y" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Cuéntales del buscador</strong> a tus tutorados y compañeros de carrera.</span></li>
-        <li><span class="tick b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Acompáñalos</strong> a la estación de autogestión del Punto Estudiantil si lo necesitan.</span></li>
-        <li><span class="tick c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Comparte el WhatsApp</strong> +56 9 5698 7690 para quienes no puedan venir a la sede.</span></li>
-      </ul>
-      <div>
-        <div class="sharetext" id="shareText">☀️ TAV 2027 | Encuentra tu ramo de verano
+    <h2 id="fechas" style="margin-top:40px">Fechas <span class="y">clave</span></h2>
+    <p class="sub">En orden, para que no te pierdas. Busca tu ramo antes, con calma: el día que te toque, solo tendrás que elegirlo.</p>
+    <ol class="timeline">
+      <li><span class="tdate">28 de diciembre</span><span class="tbody"><strong>Horario especial, 09:00–10:30:</strong> solo estudiantes cuidadores acreditados y PAEDIS se inscriben un día antes.</span></li>
+      <li><span class="tdate">29 de diciembre</span><span class="tbody"><strong>Inscripción San Bernardo</strong> en el portal: de día 10:30–12:00 y de noche 18:00–19:30.</span></li>
+      <li><span class="tdate">30 dic – 6 ene</span><span class="tbody"><strong>Solicitud en línea</strong> (o asistida) para ramos de <strong>otra sede</strong> y ramos <strong>online 💻</strong>.</span></li>
+      <li><span class="tdate">4 ene – 8 feb</span><span class="tbody"><strong>Clases de verano.</strong> Son intensivas, por eso solo puedes inscribir <strong>máximo 2 ramos</strong>.</span></li>
+    </ol>
 
-¿No sabes qué ramo tomar en verano o dónde está? Usa el buscador: te guía paso a paso y en lenguaje simple. Solo tocas a qué semestre pasas, tu carrera y tu horario, y te muestra tus opciones, con San Bernardo primero.
+    <div class="share-student">
+      <h3>¿Un compañero <span class="y">no sabe qué ramo tomar?</span></h3>
+      <p>Cópiale este texto y pégalo en WhatsApp. Así no tiene que pelear con el Excel.</p>
+      <div class="sharetext" id="shareText">☀️ TAV 2027 | Encuentra tu ramo de verano
+
+¿No sabes qué ramo tomar en verano o dónde es? Usa el buscador: te guía paso a paso y en lenguaje simple. Solo tocas a qué semestre pasas, tu carrera y tu horario, y te muestra tus opciones, con San Bernardo primero. También hay ramos online 💻, desde tu casa.
 
 📱 Funciona en iPhone y Android, sin descargar nada.
 🖥️ También está en el computador del Punto Estudiantil, donde te pueden acompañar.
@@ -745,9 +794,8 @@
 🧩 ¿Eres de malla antigua? Igual busca tu ramo: ahí te explican cómo confirmar la equivalencia.
 
 ¡Prepárate con tiempo para la inscripción de la TAV 2027! 💙</div>
-        <button class="btn yellow" id="copyShare" type="button">Copiar texto para compartir</button>
-        <p class="hint" id="shareState" aria-live="polite"></p>
-      </div>
+      <button class="btn yellow" id="copyShare" type="button">Copiar texto para compartir</button>
+      <p class="hint" id="shareState" aria-live="polite"></p>
     </div>
   </section>
 
@@ -1916,13 +1964,13 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     state.lista = []; renderTray(); render();
   });
 
-  /* Copiar texto tutores */
+  /* Copiar texto para compartir con compañeros */
   var copyShare = document.getElementById("copyShare");
   var shareState = document.getElementById("shareState");
   copyShare.addEventListener("click", function(){
     var text = document.getElementById("shareText").textContent.trim();
     function done(){
-      shareState.innerHTML = '<span class="copied">Texto copiado. Compártelo con tus tutorados ✓</span>';
+      shareState.innerHTML = '<span class="copied">Texto copiado. Pégalo en WhatsApp y compártelo con tus compañeros ✓</span>';
       setTimeout(function(){ shareState.textContent = ""; }, 3500);
     }
     function fallback(){
