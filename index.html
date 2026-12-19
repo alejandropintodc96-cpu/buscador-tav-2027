@@ -140,6 +140,19 @@
   .badge.sb{background:var(--yellow);color:#000}
   .badge.sede{background:var(--blue);color:#fff}
   .badge.virtual{background:var(--cyan);color:#000}
+  /* Ramos online: se reconocen de una mirada (cian + banner en lenguaje simple) */
+  .result.is-virtual{border-color:#0e6b63;background:linear-gradient(180deg,#06231f,var(--panel) 55%)}
+  .online-banner{display:flex;gap:12px;align-items:flex-start;background:#06302b;border:2px solid var(--cyan);border-radius:16px;padding:14px 16px;margin:0 0 14px;color:#d8fff9;font-size:16.5px;line-height:1.45;font-weight:600}
+  .online-banner .ob-icon{font-size:28px;line-height:1.1;flex:0 0 auto}
+  .online-banner strong{color:#fff}
+  .online-banner small{display:block;color:#9fe8dd;font-weight:600;margin-top:3px}
+  .group-head.is-virtual .gname{color:var(--cyan)}
+  .group-head.is-virtual .gcount{border-color:#0e6b63;color:var(--cyan)}
+  .group-head .gsub{flex:1 1 100%;color:#9fe8dd;font-size:15.5px;font-weight:700;line-height:1.45}
+  .chip.online{border-color:var(--cyan);color:#fff}
+  .chip.online[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#000}
+  .chip.online[aria-pressed="true"] small{color:#06302b}
+  .sheet .online-banner{margin:16px 0 0}
   .badge.jornada{background:#000;color:var(--muted);border:1px solid var(--line)}
   .result h3{margin:0 0 10px;font-size:23px;font-weight:800;line-height:1.18}
   .meta{display:grid;gap:7px;color:var(--muted);font-size:16px;line-height:1.4}
@@ -427,7 +440,7 @@
     .sem-chip.opt{flex:1.7 1 118px}
     .sem-help{font-size:15.5px;padding:12px 14px}
     .sem-mode button{font-size:16.5px;min-height:50px}
-    .segmented.jornada-big button{font-size:16px;letter-spacing:0;padding:8px 2px;min-height:62px}
+    .segmented.jornada-big button{font-size:14.5px;letter-spacing:0;padding:8px 1px;min-height:62px;overflow-wrap:normal}
     .segmented.jornada-big button span{font-size:12px}
     details.optional{padding:4px 14px 14px}
     details.optional summary{font-size:15.5px}
@@ -472,7 +485,7 @@
     .hero .sun{width:72px}
     .station,.card,.share,.goal{padding:16px}
     .goal-btns button{font-size:21px;padding:13px 14px}
-    .segmented.jornada-big button{font-size:15px}
+    .segmented.jornada-big button{font-size:13.5px}
     .segmented.jornada-big button span{font-size:11.5px}
     .chip{font-size:14.5px;padding:9px 13px}
     .result{padding:16px}
@@ -523,6 +536,7 @@
       <span>✓ No necesitas descargar nada</span>
       <span>✓ Funciona en iPhone y Android</span>
       <span>✓ Si te equivocas, puedes volver atrás</span>
+      <span>💻 También hay ramos online, desde tu casa</span>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -596,6 +610,16 @@
         </div>
       </div>
 
+      <div style="margin-top:22px">
+        <p class="field-label">¿Cómo quieres las clases? <span>Online = por internet, desde tu casa. Presencial = vas a una sede.</span></p>
+        <div class="segmented jornada-big" id="modalidadSeg" role="group" aria-label="Clases online o presenciales">
+          <button type="button" data-m="" aria-pressed="true">Cualquiera<span>me sirve online o presencial</span></button>
+          <button type="button" data-m="presencial" aria-pressed="false">Presencial<span>🏫 voy a la sede</span></button>
+          <button type="button" data-m="online" aria-pressed="false">💻 Online<span>desde mi casa</span></button>
+        </div>
+        <p class="sem-help" id="modalidadHelp" aria-live="polite"></p>
+      </div>
+
       <div class="filter-label" id="paso3">Paso 3 · ¿Ya sabes qué ramo buscas? <span>Solo si quieres: escribe su nombre o sigla. Lo buscamos en toda la oferta, aunque no calce con tu carrera, semestre u horario. Si no sabes, salta este paso y mira la lista.</span></div>
       <div class="searchbox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
@@ -617,7 +641,9 @@
           <div><dt>Ramo / asignatura</dt><dd>Es lo mismo: cada materia que cursas, por ejemplo Cálculo.</dd></div>
           <div><dt>Sigla</dt><dd>El código corto del ramo, por ejemplo MAT1111. Sirve para buscarlo en el portal.</dd></div>
           <div><dt>Sección</dt><dd>El grupo concreto de ese ramo: un horario y un lugar específicos. Al inscribirte eliges una sección.</dd></div>
-          <div><dt>Sede</dt><dd>El lugar donde se hacen las clases, por ejemplo San Bernardo. «Virtual» significa clases en línea, en vivo.</dd></div>
+          <div><dt>Sede</dt><dd>El lugar donde se hacen las clases presenciales, por ejemplo San Bernardo. Ahí vas en persona.</dd></div>
+          <div><dt>💻 Online (virtual sincrónica)</dt><dd>Clases <strong>en vivo por internet</strong>, desde tu casa, a la hora del horario. No vas a ninguna sede. «Sincrónica» significa en vivo: tienes que conectarte a esa hora, como una clase normal; no es solo ver videos cuando quieras. En la oferta oficial estos ramos dicen «Sede Virtual Sincrónica».</dd></div>
+          <div><dt>🏫 Presencial</dt><dd>Clases en una sede: vas en persona al lugar que dice la tarjeta, por ejemplo San Bernardo.</dd></div>
           <div><dt>Jornada</dt><dd>El horario general: diurna es de día y vespertina es de tarde-noche.</dd></div>
           <div><dt>Optativo</dt><dd>Un ramo que tú eliges entre varias opciones, según lo que te falte en tu carrera.</dd></div>
           <div><dt>Ventana de inscripción</dt><dd>El día y la hora en que te toca inscribirte en tu sede. Si el ramo es de otra sede, no esperes esa ventana: se pide por solicitud en línea del 30 de diciembre al 6 de enero.</dd></div>
@@ -695,7 +721,7 @@
         <span class="pill">Verano 2027</span>
       </article>
     </div>
-    <p class="sem-help" style="margin-top:18px"><strong>¿Tu ramo está en otra sede?</strong> No esperes la ventana de esa sede. Pídelo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.</p>
+    <p class="sem-help" style="margin-top:18px"><strong>¿Tu ramo está en otra sede o es online 💻?</strong> No esperes la ventana de esa sede. Pídelo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.</p>
   </section>
 
   <!-- TUTORES -->
@@ -823,6 +849,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     q: "",
     sedes: {}, /* filtro secundario opcional: vacío = todas las sedes */
     jornada: "",
+    modalidad: "", /* "" = cualquiera, "presencial", "online" */
     carrera: "",
     semestre: "", /* "" = todos, "1".."8", "optativos" */
     semExact: false,
@@ -860,16 +887,18 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     var sede = DATA.sedes[r[0]];
     var carreras = r[1].map(function(ci){ return DATA.carreras[ci]; });
     var nombre = DATA.nombres[r[3]];
+    var esOnline = sede.indexOf("VIRTUAL") >= 0;
     var nivelCode = r[8] || "";
     var niveles = nivelCode.replace(/[^1-8]/g, "").split("").map(Number);
     var esOptativo = nivelCode.indexOf("O") >= 0;
     return {
-      i: i, sede: sede, carreras: carreras, sigla: r[2], nombre: nombre,
+      i: i, sede: sede, online: esOnline, carreras: carreras, sigla: r[2], nombre: nombre,
       jornada: r[4], seccion: r[5],
       horarios: r[6] ? r[6].split("|") : [],
       docente: r[7] || "",
       niveles: niveles, esOptativo: esOptativo,
       hay: norm(r[2] + " " + nombre + " " + carreras.join(" ") + " " + sede +
+        (esOnline ? " online virtual en linea desde casa internet sin sede" : " presencial en sede") +
         (esOptativo ? " optativo optativos" : "") +
         (niveles.length ? " nivel semestre " + niveles.join(" ") : ""))
     };
@@ -881,7 +910,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
 
   document.getElementById("stats").innerHTML =
     '<span class="stat"><b>' + ROWS.length.toLocaleString("es-CL") + '</b>opciones en total</span>' +
-    '<span class="stat"><b>' + (DATA.sedes.length - 1) + ' + virtual</b>lugares en Santiago</span>' +
+    '<span class="stat"><b>' + (DATA.sedes.length - 1) + ' + online</b>sedes en Santiago y por internet 💻</span>' +
     '<span class="stat"><b>' + (sedeCounts["SAN BERNARDO"] || 0) + '</b>opciones en San Bernardo</span>' +
     '<span class="stat"><b>' + Object.keys(siglas).length + '</b>ramos distintos</span>';
 
@@ -900,7 +929,17 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     return i < 0 ? 99 : i;
   }
   function sedeLabel(sede){
-    return sede.indexOf("VIRTUAL") >= 0 ? "Virtual sincrónica" : title(sede);
+    return sede.indexOf("VIRTUAL") >= 0 ? "Online (desde tu casa)" : title(sede);
+  }
+  /* Dónde es, en lenguaje simple. El nombre oficial se guarda aparte
+     porque así hay que escribirlo en la solicitud / buscarlo en el portal. */
+  function dondeTxt(r){
+    if(r.sede === "SAN BERNARDO") return "San Bernardo (tu sede)";
+    if(r.online) return "Online, desde tu casa";
+    return title(r.sede);
+  }
+  function sedeOficial(r){
+    return r.online ? "Sede Virtual Sincrónica" : title(r.sede);
   }
   var availEl = document.getElementById("avail");
   availEl.addEventListener("click", function(e){
@@ -935,6 +974,31 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     });
     state.shown = PAGE; render();
   });
+
+  /* ¿Cómo quieres las clases? Online = por internet, desde tu casa */
+  var modalidadSeg = document.getElementById("modalidadSeg");
+  var modalidadHelp = document.getElementById("modalidadHelp");
+  function updateModalidadUI(){
+    Array.prototype.forEach.call(modalidadSeg.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-m") === state.modalidad ? "true" : "false");
+    });
+    if(state.modalidad === "online"){
+      modalidadHelp.innerHTML = "Estás viendo solo ramos <strong>💻 online</strong>: clases <strong>en vivo por internet</strong>, desde tu casa, sin ir a ninguna sede. " +
+        "Necesitas internet y conectarte puntual a la hora del horario, como una clase normal. En la oferta oficial aparecen como <strong>«Sede Virtual Sincrónica»</strong>.";
+    } else if(state.modalidad === "presencial"){
+      modalidadHelp.innerHTML = "Estás viendo solo ramos <strong>🏫 presenciales</strong>: vas en persona a la sede que dice cada tarjeta. San Bernardo va primero.";
+    } else {
+      modalidadHelp.innerHTML = "💻 <strong>Online</strong> = clases en vivo por internet, desde tu casa: no vas a ninguna sede. " +
+        "🏫 <strong>Presencial</strong> = vas a la sede que dice la tarjeta. Si te sirven los dos, deja <strong>Cualquiera</strong>.";
+    }
+  }
+  modalidadSeg.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-m]");
+    if(!btn) return;
+    state.modalidad = btn.getAttribute("data-m");
+    state.shown = PAGE; updateModalidadUI(); render();
+  });
+  updateModalidadUI();
 
   /* ¿A qué semestre pasas? Recomendado: primero ese nivel y los optativos,
      después los niveles anteriores (pendientes/reprobados). Exacto: solo ese nivel. */
@@ -1002,7 +1066,8 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   document.getElementById("clearFilters").addEventListener("click", function(){
     state.q = ""; qEl.value = "";
     state.sedes = {};
-    state.jornada = ""; state.carrera = ""; carreraSel.value = "";
+    state.jornada = ""; state.modalidad = ""; updateModalidadUI();
+    state.carrera = ""; carreraSel.value = "";
     state.semestre = ""; state.semExact = false; updateSemUI();
     Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-j") === "" ? "true" : "false");
@@ -1059,6 +1124,8 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
         : "pasas a " + state.semestre + "\u00b0");
     }
     if(state.carrera) parts.push("carrera: " + title(state.carrera));
+    if(state.modalidad === "online") parts.push("solo online 💻 (desde tu casa)");
+    else if(state.modalidad === "presencial") parts.push("solo presencial 🏫");
     parts.push(state.jornada ? "horario " + (state.jornada === "Diurno" ? "de día" : "de noche") : "cualquier horario");
     if(state.q) parts.push("buscaste: " + state.q);
     return parts.join(" \u00b7 ");
@@ -1074,6 +1141,8 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       } else {
         if(!ignoreSede && sedeKeys.length && !state.sedes[r.sede]) return false;
         if(state.jornada && r.jornada !== state.jornada && r.jornada !== "Diurno y Vespertino") return false;
+        if(state.modalidad === "online" && !r.online) return false;
+        if(state.modalidad === "presencial" && r.online) return false;
         if(state.carrera && r.carreras.indexOf(state.carrera) < 0) return false;
         if(!passesSemestre(r)) return false;
       }
@@ -1102,7 +1171,9 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
 
   function horariosHtml(r){
     var real = r.horarios.filter(function(h){ return h && h.indexOf("0:00") !== 0; });
-    if(!real.length) return '<span>Horario aún no se sabe: se confirma en el portal</span>';
+    if(!real.length) return r.online
+      ? '<span>⚠️ En la oferta no viene el horario de esta opción online. Confírmalo en el portal o por WhatsApp antes de inscribirte.</span>'
+      : '<span>Horario aún no se sabe: se confirma en el portal</span>';
     var seen = {}, chips = [];
     real.forEach(function(h){
       var clean = h.replace(/:00(?=\s|-|$)/g, "").replace(/\s*-\s*/, "–");
@@ -1168,7 +1239,8 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   function rowMsg(r){
     return "Hola, quiero inscribir esta asignatura en la TAV 2027:\n\n" +
       "*" + r.sigla + " · " + title(r.nombre) + "*\n" +
-      "Sede: " + title(r.sede) + "\n" +
+      (r.online ? "Dónde es: Online, desde mi casa (en la oferta dice: Sede Virtual Sincrónica)\n"
+                : "Sede: " + title(r.sede) + "\n") +
       "Sección: " + r.seccion + " (" + jornadaLabel(r.jornada) + ")\n" +
       "Nivel: " + nivelLabel(r) + "\n" +
       "Horario: " + horariosMsg(r) + mallaLine() + "\n\n" +
@@ -1200,22 +1272,35 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     } else {
       nivelBadge = '<span class="badge sin-nivel">Semestre por confirmar</span>';
     }
-    return '<article class="result' + (isSB ? " is-sb" : "") + '">' +
+    var sinHorario = !r.horarios.some(function(h){ return h && h.indexOf("0:00") !== 0; });
+    return '<article class="result' + (isSB ? " is-sb" : "") + (isVirtual ? " is-virtual" : "") + '">' +
       '<div class="top"><span class="sigla">' + esc(r.sigla) + '</span>' + nivelBadge +
       (isSB ? '<span class="badge sb">★ San Bernardo</span>'
-            : '<span class="badge ' + (isVirtual ? "virtual" : "sede") + '">' + esc(isVirtual ? "Virtual sincrónica" : title(r.sede)) + '</span>') +
+            : '<span class="badge ' + (isVirtual ? "virtual" : "sede") + '">' + esc(isVirtual ? "💻 Online · desde tu casa" : "🏫 " + title(r.sede)) + '</span>') +
       '<span class="badge jornada">' + esc(jornadaLabel(r.jornada)) + '</span>' +
       (fueraDeFiltros ? '<span class="badge fuera">Fuera de tus filtros</span>' : '') + '</div>' +
       '<h3>' + esc(title(r.nombre)) + '</h3>' +
+      (isVirtual
+        ? '<div class="online-banner"><span class="ob-icon" aria-hidden="true">💻</span><span><strong>Este ramo es online.</strong> ' +
+          'Clases en vivo por internet, desde tu casa. <strong>No tienes que ir a ninguna sede.</strong>' +
+          '<small>En la oferta oficial dice «Sede Virtual Sincrónica»: es lo mismo.</small></span></div>'
+        : '') +
       '<div class="meta">' +
-        '<div class="card-where"><span class="lbl">¿Dónde es?</span> <b>' + esc(isSB ? "San Bernardo (tu sede)" : (isVirtual ? "En línea, clases en vivo" : title(r.sede))) + '</b></div>' +
-        '<div><span class="lbl">¿Cuándo?</span> ' + esc(r.jornada === "Diurno" ? "De día" : (r.jornada === "Vespertino" ? "De noche" : "De día y de noche")) + '</div>' +
+        '<div class="card-where"><span class="lbl">¿Dónde es?</span> <b>' + esc(dondeTxt(r)) + '</b>' +
+          (isVirtual ? ' <span class="lbl">(no es en una sede)</span>' : '') + '</div>' +
+        '<div><span class="lbl">¿Cómo es?</span> ' + (isVirtual
+          ? '💻 <b>Online:</b> te conectas por internet a la hora del horario'
+          : '🏫 <b>Presencial:</b> vas a la sede') + '</div>' +
+        '<div><span class="lbl">¿Cuándo?</span> ' + esc(isVirtual && sinHorario
+          ? "Horario por confirmar (mira abajo)"
+          : (r.jornada === "Diurno" ? "De día" : (r.jornada === "Vespertino" ? "De noche" : "De día y de noche"))) + '</div>' +
+        (isVirtual && !sinHorario ? '<div><span class="lbl">Conéctate en vivo a estas horas:</span></div>' : '') +
         '<div class="horarios">' + horariosHtml(r) + '</div>' +
         '<div><span class="lbl">Código de esta opción (sección):</span> <b>' + esc(r.seccion) + '</b></div>' +
         '<div><span class="lbl">Profe:</span> <b>' + esc(r.docente ? title(r.docente) : "aún no se sabe") + '</b></div>' +
       '</div>' +
       '<div class="carreras"><span class="lbl">Sirve para:</span> ' + esc(carrerasTxt) + '</div>' +
-      (fueraDeFiltros ? '<div class="fuera-note">Ojo: esta opción no calzaba con tu carrera, semestre u horario elegidos. Revisa arriba para qué carreras sirve y, si eres de malla antigua, confirma la equivalencia antes de inscribirla.</div>' : '') +
+      (fueraDeFiltros ? '<div class="fuera-note">Ojo: esta opción no calzaba con tu carrera, semestre, horario o tipo de clase (online o presencial) elegidos. Revisa arriba para qué carreras sirve y, si eres de malla antigua, confirma la equivalencia antes de inscribirla.</div>' : '') +
       '<div class="foot">' +
         '<button type="button" class="btn yellow choose" data-choose="' + r.i + '">Quiero este ramo → ver cómo inscribirlo</button>' +
         '<button type="button" class="btn ghost save" data-add="' + r.i + '" aria-pressed="' + (inLista ? "true" : "false") + '">' +
@@ -1226,7 +1311,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   var hiddenBoxEl = document.getElementById("hiddenBox");
   function render(){
     /* Si cambian los filtros, el "ver igual" parte de nuevo */
-    var filterKey = [state.q, state.carrera, state.semestre, state.semExact, state.jornada,
+    var filterKey = [state.q, state.carrera, state.semestre, state.semExact, state.jornada, state.modalidad,
       Object.keys(state.sedes).sort().join(",")].join("|");
     if(state._filterKey !== filterKey){ state._filterKey = filterKey; state.verOcultos = false; }
     var listFiltered = filtered();
@@ -1264,7 +1349,10 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     } else if(showAll){
       noteEl.textContent = "Estás viendo todas las opciones de \u00ab" + state.q + "\u00bb en la oferta TAV, " +
         "también las que no calzan con tu carrera, semestre u horario. Esas van marcadas \u00abfuera de tus filtros\u00bb.";
-    } else if(!state.q && !state.jornada && !state.carrera && !state.semestre){
+    } else if(state.modalidad === "online" && list.length){
+      noteEl.textContent = "Estás viendo solo ramos online 💻: clases en vivo por internet, desde tu casa, sin ir a ninguna sede. " +
+        "Fíjate bien en el horario de cada uno: tienes que conectarte a esa hora, como una clase normal.";
+    } else if(!state.q && !state.jornada && !state.carrera && !state.semestre && !state.modalidad){
       noteEl.textContent = "Todavía no eliges nada, por eso la lista es larga. Toca tu semestre y tu carrera arriba y se achica sola. San Bernardo siempre va primero.";
     } else if(sedeKeys.length){
       noteEl.textContent = "Estás viendo solo " + sedeKeys.map(sedeLabel).join(", ") +
@@ -1290,9 +1378,10 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
           return '<button type="button" class="chip none" disabled>\u2605 San Bernardo <small>aquí no está' +
             (state.jornada ? " en ese horario" : "") + '</small></button>';
         }
-        return '<button type="button" class="chip' + (isSB ? " sb" : "") +
+        var esOnlineSd = sd.indexOf("VIRTUAL") >= 0;
+        return '<button type="button" class="chip' + (isSB ? " sb" : "") + (esOnlineSd ? " online" : "") +
           '" data-avail-sede="' + esc(sd) + '" aria-pressed="' + (state.sedes[sd] ? "true" : "false") + '">' +
-          (isSB ? "\u2605 " : "\ud83d\udccd ") + esc(sedeLabel(sd)) +
+          (isSB ? "\u2605 " : (esOnlineSd ? "💻 " : "\ud83d\udccd ")) + esc(sedeLabel(sd)) +
           ' <small>' + n + (n === 1 ? " opción" : " opciones") + '</small></button>';
       }).join("");
       availEl.innerHTML =
@@ -1312,7 +1401,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       hiddenBoxEl.innerHTML =
         '<div class="hidden-box"><h3>Tus filtros escondían <span class="y">' + hiddenCount +
         (hiddenCount === 1 ? ' opción' : ' opciones') + '</span> de \u00ab' + esc(state.q) + '\u00bb</h3>' +
-        '<p>Hay más opciones de este ramo en la oferta TAV, pero no calzan con tu <strong>carrera, semestre, horario o lugar</strong> elegidos. ' +
+        '<p>Hay más opciones de este ramo en la oferta TAV, pero no calzan con tu <strong>carrera, semestre, horario, lugar o tipo de clase (online o presencial)</strong> elegidos. ' +
         'Esto pasa mucho si eres de <strong>malla antigua</strong> o si el ramo está en otra sede. ¿Quieres verlas igual?</p>' +
         '<div class="row"><button type="button" class="btn yellow" id="verOcultosBtn">Ver igual (' + hiddenCount + ')</button></div></div>';
       document.getElementById("verOcultosBtn").addEventListener("click", function(){
@@ -1348,10 +1437,12 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       if(r.sede !== lastSede){
         lastSede = r.sede;
         var isSB = r.sede === "SAN BERNARDO";
-        html += '<div class="group-head' + (isSB ? " is-sb" : "") + '">' +
-          '<span class="gname">' + (isSB ? "\u2605 " : "\ud83d\udccd ") + esc(sedeLabel(r.sede)) + '</span>' +
+        html += '<div class="group-head' + (isSB ? " is-sb" : "") + (r.online ? " is-virtual" : "") + '">' +
+          '<span class="gname">' + (isSB ? "\u2605 " : (r.online ? "💻 " : "\ud83d\udccd ")) + esc(sedeLabel(r.sede)) + '</span>' +
           '<span class="gcount">' + groupTotals[r.sede] + (groupTotals[r.sede] === 1 ? " opción" : " opciones") +
-          (state.jornada ? " \u00b7 " + jornadaLabel(state.jornada) : "") + '</span></div>';
+          (state.jornada ? " \u00b7 " + jornadaLabel(state.jornada) : "") + '</span>' +
+          (r.online ? '<span class="gsub">Estos ramos son por internet, desde tu casa: clases en vivo a la hora del horario, sin ir a ninguna sede. En la oferta oficial dicen «Sede Virtual Sincrónica».</span>' : '') +
+          '</div>';
       }
       html += cardHtml(r, showAll && !filteredSet[r.i]);
     });
@@ -1364,6 +1455,9 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       }
       if(state.jornada){
         actions += '<button type="button" class="btn yellow" id="emptyAmbas">Ver de día y de noche</button>';
+      }
+      if(state.modalidad){
+        actions += '<button type="button" class="btn yellow" id="emptyModalidad">Ver online y presencial</button>';
       }
       if(state.carrera){
         actions += '<button type="button" class="btn yellow" id="emptyClearCarrera">Ver todas las carreras</button>';
@@ -1386,6 +1480,10 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       var bSede = document.getElementById("emptyClearSede");
       if(bSede) bSede.addEventListener("click", function(){
         state.sedes = {}; state.shown = PAGE; render();
+      });
+      var bModalidad = document.getElementById("emptyModalidad");
+      if(bModalidad) bModalidad.addEventListener("click", function(){
+        state.modalidad = ""; state.shown = PAGE; updateModalidadUI(); render();
       });
       var bAmbas = document.getElementById("emptyAmbas");
       if(bAmbas) bAmbas.addEventListener("click", function(){
@@ -1437,11 +1535,13 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     return '"' + (v == null ? "" : v).toString().replace(/"/g, '""') + '"';
   }
   function downloadCsv(rows, filename){
-    var head = ["Sede","Sigla","Asignatura","Nivel","Sección","Jornada","Horarios","Docente","Carreras"];
+    var head = ["Dónde es","Modalidad","Sigla","Asignatura","Nivel","Sección","Jornada","Horarios","Docente","Carreras"];
     var lines = [head.map(csvCell).join(";")];
     rows.forEach(function(r){
       lines.push([
-        title(r.sede), r.sigla, title(r.nombre), nivelLabel(r), r.seccion, jornadaLabel(r.jornada),
+        r.online ? "Online, desde tu casa (Sede Virtual Sincrónica)" : title(r.sede),
+        r.online ? "Online" : "Presencial",
+        r.sigla, title(r.nombre), nivelLabel(r), r.seccion, jornadaLabel(r.jornada),
         horariosText(r), r.docente ? title(r.docente) : "Por confirmar",
         r.carreras.map(title).join(" | ")
       ].map(csvCell).join(";"));
@@ -1474,6 +1574,9 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     ".pficha-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
     ".pchip{background:#ffd400;color:#000;font-weight:800;font-size:15px;padding:5px 13px;border-radius:999px;white-space:nowrap}",
     ".pchip.dark{background:#111;color:#fff}",
+    ".pchip.online{background:#00e5d4;color:#000}",
+    ".ponline{margin:14px 0 0;background:#e0fbf7;border:2px solid #0e6b63;border-radius:12px;padding:13px 15px;font-size:16.5px;line-height:1.5;color:#06302b}",
+    ".ponline small{display:block;color:#0e5a52;margin-top:2px}",
     ".pficha h5{margin:12px 0 16px;font-size:25px;line-height:1.18;font-weight:800}",
     ".pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin:0}",
     ".pgrid>div{min-width:0}",
@@ -1534,7 +1637,9 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       porDia[dia].push(hora);
     });
     var keys = Object.keys(porDia).sort(function(a, b){ return (order[a] || 9) - (order[b] || 9); });
-    if(!keys.length) return '<p style="margin:9px 0 0;font-size:16px">Horario por confirmar en el portal oficial.</p>';
+    if(!keys.length) return '<p style="margin:9px 0 0;font-size:16px">' + (r.online
+      ? "En la oferta no viene el horario de esta opción online: confírmalo en el portal oficial o por WhatsApp antes de inscribirte."
+      : "Horario por confirmar en el portal oficial.") + "</p>";
     return "<ul>" + keys.map(function(d){
       return "<li><b>" + esc(dias[d] || d) + "</b><span>" +
         porDia[d].sort().map(function(h){ return '<span class="ptime">' + esc(h) + "</span>"; }).join("") +
@@ -1545,10 +1650,14 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     var esTuSede = r.sede === "SAN BERNARDO";
     var cuando = esTuSede
       ? "<strong>Es tu sede.</strong> Inscríbete el <strong>29 de diciembre</strong> en tu ventana: de día <strong>10:30 a 12:00</strong>, de noche <strong>18:00 a 19:30</strong>. Cuidadores acreditados y PAEDIS: <strong>28 de diciembre, 09:00 a 10:30</strong>."
-      : "<strong>No es tu sede.</strong> No esperes la ventana de " + esc(sedeLabelFicha(r)) + ": pide este ramo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.";
+      : r.online
+        ? "<strong>Este ramo es online 💻.</strong> No vas a ninguna sede: las clases son en vivo por internet, desde tu casa. Como no es de San Bernardo, se pide por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>."
+        : "<strong>No es tu sede.</strong> No esperes la ventana de " + esc(sedeLabelFicha(r)) + ": pide este ramo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.";
     var como = esTuSede
       ? 'Entra a <a class="plink" href="https://inscripciones.duoc.cl/TAV/" target="_blank" rel="noopener"><strong>inscripciones.duoc.cl/TAV</strong></a> con tu cuenta Duoc, busca <strong>' + esc(r.sigla) + "</strong> y elige la sección <strong>" + esc(r.seccion) + "</strong>."
-      : "En la solicitud escribe: ramo <strong>" + esc(r.sigla) + "</strong>, sede <strong>" + esc(sedeLabelFicha(r)) + "</strong>, sección <strong>" + esc(r.seccion) + "</strong>.";
+      : "En la solicitud escribe: ramo <strong>" + esc(r.sigla) + "</strong>, sede <strong>" + esc(sedeLabelFicha(r)) + "</strong>" +
+        (r.online ? " (así dice la oferta oficial para los ramos online)" : "") +
+        ", sección <strong>" + esc(r.seccion) + "</strong>.";
     return '<div class="psteps"><div class="plabel">Cómo inscribirla, paso a paso</div><ol>' +
       "<li>Revisa que <strong>" + esc(r.sigla) + "</strong> te sirva para tu carrera y que no tengas bloqueos. Máximo <strong>2 ramos</strong>. Malla antigua: confirma la equivalencia antes. Esta hoja no te inscribe.</li>" +
       "<li>" + cuando + "</li>" +
@@ -1559,16 +1668,23 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   function fichaHtml(r){
     return '<article class="pficha">' +
       '<div class="pficha-top"><span class="pchip">' + esc(r.sigla) + '</span>' +
-      '<span class="pchip dark">' + esc(nivelLabel(r)) + "</span></div>" +
+      '<span class="pchip dark">' + esc(nivelLabel(r)) + "</span>" +
+      (r.online ? '<span class="pchip online">💻 Online · desde tu casa</span>'
+                : '<span class="pchip dark">🏫 Presencial</span>') + "</div>" +
       "<h5>" + esc(title(r.nombre)) + "</h5>" +
+      (r.online
+        ? '<p class="ponline"><strong>Este ramo es online.</strong> Clases en vivo por internet, desde tu casa. <strong>No tienes que ir a ninguna sede.</strong>' +
+          "<small>En la oferta oficial dice «Sede Virtual Sincrónica»: es lo mismo. Conéctate puntual a la hora del horario.</small></p>"
+        : "") +
       '<dl class="pgrid">' +
-        "<div><dt>¿Dónde es?</dt><dd>" + esc(sedeLabelFicha(r)) + "</dd></div>" +
+        "<div><dt>¿Dónde es?</dt><dd>" + esc(r.online ? "Online, desde tu casa" : sedeLabelFicha(r)) + "</dd></div>" +
+        "<div><dt>¿Cómo es?</dt><dd>" + (r.online ? "💻 Online: por internet, en vivo" : "🏫 Presencial: vas a la sede") + "</dd></div>" +
         '<div><dt>Código de esta opción (sección)</dt><dd class="nowrap">' + esc(r.seccion) + "</dd></div>" +
         "<div><dt>¿De día o de noche?</dt><dd>" + esc(r.jornada === "Diurno" ? "De día" : (r.jornada === "Vespertino" ? "De noche" : "De día y de noche")) + "</dd></div>" +
         "<div><dt>¿De qué semestre es?</dt><dd>" + esc(nivelLabel(r)) + "</dd></div>" +
         '<div class="wide"><dt>Profe</dt><dd>' + esc(r.docente ? title(r.docente) : "Aún no se sabe") + "</dd></div>" +
       "</dl>" +
-      '<div class="phor"><div class="plabel">Horario</div>' + horariosPorDia(r) + "</div>" +
+      '<div class="phor"><div class="plabel">' + (r.online ? "Horario · clases en vivo por internet (conéctate puntual)" : "Horario") + "</div>" + horariosPorDia(r) + "</div>" +
       pasosHtml(r) +
       '<p class="phelp">¿Dudas con esta opción? Escríbenos por WhatsApp al <a href="https://wa.me/56956987690" target="_blank" rel="noopener">+56 9 5698 7690</a> o acércate al Punto Estudiantil.</p>' +
       "</article>";
@@ -1643,19 +1759,35 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     var sedeTxt = isVirtual ? "Sede Virtual Sincrónica" : title(r.sede);
     var cuando = isSB
       ? "<strong>Es tu sede.</strong> Inscríbete el <strong>29 de diciembre</strong> en tu ventana: de día <strong>10:30 a 12:00</strong>, de noche <strong>18:00 a 19:30</strong>. Cuidadores acreditados y PAEDIS: <strong>28 de diciembre, 09:00 a 10:30</strong>."
-      : "<strong>No es tu sede.</strong> No esperes la ventana de " + esc(sedeTxt) + ": pide este ramo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.";
+      : isVirtual
+        ? "<strong>Este ramo es online 💻.</strong> No vas a ninguna sede: las clases son en vivo por internet, desde tu casa. Como no es de San Bernardo, se pide por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>."
+        : "<strong>No es tu sede.</strong> No esperes la ventana de " + esc(sedeTxt) + ": pide este ramo por <strong>solicitud en línea</strong> (o asistida) entre el <strong>30 de diciembre y el 6 de enero</strong>.";
     var como = isSB
       ? '<strong>Entra al portal</strong> en tu ventana: <a href="https://inscripciones.duoc.cl/TAV/" target="_blank" rel="noopener">inscripciones.duoc.cl/TAV</a>, con tu cuenta Duoc. Busca <strong>' + esc(r.sigla) + "</strong> y elige la sección <strong>" + esc(r.seccion) + "</strong>."
-      : "<strong>En la solicitud escribe:</strong> ramo <strong>" + esc(r.sigla) + "</strong>, sede <strong>" + esc(sedeTxt) + "</strong>, sección <strong>" + esc(r.seccion) + "</strong>.";
+      : "<strong>En la solicitud escribe:</strong> ramo <strong>" + esc(r.sigla) + "</strong>, sede <strong>" + esc(sedeTxt) + "</strong>" +
+        (isVirtual ? " (así dice la oferta oficial para los ramos online)" : "") +
+        ", sección <strong>" + esc(r.seccion) + "</strong>.";
     var inLista = state.lista.indexOf(r.i) >= 0;
     var helpMsg = "Hola, elegí esta opción en el buscador TAV 2027, pero no entiendo cómo inscribirla.\n\n" +
-      "*" + r.sigla + " · " + title(r.nombre) + "*\nSede: " + sedeTxt + "\nSección: " + r.seccion +
+      "*" + r.sigla + " · " + title(r.nombre) + "*\n" +
+      (isVirtual ? "Dónde es: Online, desde mi casa (en la oferta dice: Sede Virtual Sincrónica)\n"
+                 : "Sede: " + sedeTxt + "\n") +
+      "Sección: " + r.seccion +
       " (" + jornadaLabel(r.jornada) + ")\nHorario: " + horariosMsg(r) + mallaLine() +
       "\n\n¿Me ayudan, por favor? Muchas gracias.";
     document.getElementById("detailBody").innerHTML =
       '<h3 id="detailTitle">' + esc(r.sigla) + " · " + esc(title(r.nombre)) + "</h3>" +
+      (isVirtual
+        ? '<div class="online-banner"><span class="ob-icon" aria-hidden="true">💻</span><span><strong>Este ramo es online.</strong> ' +
+          'Clases en vivo por internet, desde tu casa. <strong>No tienes que ir a ninguna sede.</strong>' +
+          '<small>En la oferta oficial dice «Sede Virtual Sincrónica»: es lo mismo.</small></span></div>'
+        : '') +
       '<div class="chosen"><div class="meta">' +
-        "<div>📍 <span class=\"lbl\">¿Dónde es?</span> <b>" + esc(sedeTxt) + "</b></div>" +
+        "<div>" + (isVirtual ? "💻" : "📍") + " <span class=\"lbl\">¿Dónde es?</span> <b>" + esc(dondeTxt(r)) + "</b>" +
+          (isVirtual ? ' <span class="lbl">(no es en una sede)</span>' : "") + "</div>" +
+        "<div><span class=\"lbl\">¿Cómo es?</span> " + (isVirtual
+          ? "💻 <b>Online:</b> te conectas por internet a la hora del horario"
+          : "🏫 <b>Presencial:</b> vas a la sede") + "</div>" +
         "<div>🧩 <span class=\"lbl\">Código de esta opción (sección):</span> <b>" + esc(r.seccion) + "</b> · " + esc(r.jornada === "Diurno" ? "De día" : (r.jornada === "Vespertino" ? "De noche" : "De día y de noche")) + "</div>" +
         "<div>🎓 <span class=\"lbl\">¿De qué semestre es?</span> <b>" + esc(nivelLabel(r)) + "</b></div>" +
         '<div class="horarios">' + horariosHtml(r) + "</div>" +
@@ -1726,7 +1858,8 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     var items = state.lista.map(function(i){ return ROWS[i]; });
     document.getElementById("trayCount").textContent = items.length + "/2";
     var html = items.map(function(r){
-      return "<b>" + esc(r.sigla) + "</b> " + esc(title(r.nombre)) + " · " + esc(title(r.sede)) +
+      return "<b>" + esc(r.sigla) + "</b> " + esc(title(r.nombre)) + " · " +
+        (r.online ? "💻 Online, desde tu casa" : "🏫 " + esc(title(r.sede))) +
         " · " + esc(r.seccion);
     }).join("<br>");
     if(items.length === 2){
@@ -1739,12 +1872,14 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     document.getElementById("trayItems").innerHTML = html;
     var listaItems = items.map(function(r, n){
         return (n + 1) + ". *" + r.sigla + " · " + title(r.nombre) + "*\n" +
-          "   Sede: " + title(r.sede) + " · Sección: " + r.seccion +
+          (r.online ? "   Dónde es: 💻 Online, desde mi casa (en la oferta: Sede Virtual Sincrónica)"
+                    : "   Sede: 🏫 " + title(r.sede)) +
+          " · Sección: " + r.seccion +
           " (" + jornadaLabel(r.jornada) + ")\n   Horario: " + horariosMsg(r);
       }).join("\n\n");
     state.listaMsgPropia = "Mi lista TAV 2027 (para mí):\n\n" + listaItems +
       (state.mallaAntigua ? "\n\nSoy de malla antigua: confirmar la equivalencia en el Punto Estudiantil o por WhatsApp +56 9 5698 7690." : "") +
-      "\n\nGuardar no es inscribir. En mi sede me inscribo en mi ventana; en otra sede, por solicitud en línea del 30 dic al 6 ene.";
+      "\n\nGuardar no es inscribir. En San Bernardo me inscribo en mi ventana; si es de otra sede u online 💻, por solicitud en línea del 30 dic al 6 ene.";
     updateSelfWa();
     tray.classList.toggle("show", items.length > 0);
     document.body.classList.toggle("has-tray", items.length > 0);
@@ -1807,7 +1942,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   var GOAL_TIPS = {
     recuperar: "<strong>Tu ramo reprobado va primero.</strong> Haz esto: <strong>1)</strong> en el paso 1 toca el semestre al que pasas; <strong>2)</strong> en el paso 2 elige tu carrera; <strong>3)</strong> busca tu ramo en la lista (va a decir \u00abpuede ser un pendiente\u00bb) o escribe su nombre en el paso 3. Si está en San Bernardo, elige esa opción.",
     adelantar: "<strong>Adelanta con calma.</strong> Haz esto: <strong>1)</strong> en el paso 1 toca el semestre al que pasas; <strong>2)</strong> elige tu carrera y tu horario; <strong>3)</strong> mira primero los ramos que dicen \u00abes de tu semestre\u00bb. Las clases de verano son intensivas (4 de enero al 8 de febrero): no te sobrecargues.",
-    optativo: "<strong>Un optativo es un ramo que tú eliges.</strong> Haz esto: <strong>1)</strong> en el paso 1 toca el botón <strong>Optativos</strong>; <strong>2)</strong> elige tu carrera y tu horario; <strong>3)</strong> elige el que más te guste o te acomode. Antes de inscribirlo, confirma que te sirva para tu carrera."
+    optativo: "<strong>Un optativo es un ramo que tú eliges.</strong> Haz esto: <strong>1)</strong> en el paso 1 toca el botón <strong>Optativos</strong>; <strong>2)</strong> elige tu carrera y tu horario; <strong>3)</strong> elige el que más te guste o te acomode. Algunos son <strong>💻 online</strong> (desde tu casa): en el paso 2 puedes pedir solo online o solo presencial. Antes de inscribirlo, confirma que te sirva para tu carrera."
   };
   var goalBtns = document.getElementById("goalBtns");
   var goalTip = document.getElementById("goalTip");
