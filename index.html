@@ -594,7 +594,7 @@
     <h1><span class="line">¿Buscas</span><span class="line">un ramo?</span><span class="slab">Buscador TAV 2027</span></h1>
     <p class="lead">
       Tranqui, te guiamos <strong>paso a paso</strong>. Solo toca algunas opciones:
-      primero <strong>tu caso</strong> (¿reprobaste o quieres adelantar?), tu semestre, tu carrera y el <strong>horario que te sirve</strong>.
+      primero <strong>tu caso</strong>, tu semestre, tu carrera y el <strong>horario que te sirve</strong>.
       Nosotros te mostramos qué ramos hay y <strong>dónde están</strong> —
       <span class="hl">San Bernardo primero</span> y después las demás sedes de Santiago.
     </p>
@@ -614,19 +614,19 @@
 
     <div class="goal" id="goalBox">
       <h3>Primero, cuéntanos <span class="y">tu caso</span></h3>
-      <p class="goal-sub">Antes de preguntarte el semestre: toca tu caso. Según lo que elijas, se abre tu menú y ordenamos la lista para ti. Dato importante: en verano puedes inscribir <strong>máximo 2 ramos</strong>.</p>
+      <p class="goal-sub">Elige la opción que más se parece a lo tuyo y se abre tu menú; ordenamos la lista según tu caso y no te lo volvemos a preguntar. Dato importante: en verano puedes inscribir <strong>máximo 2 ramos</strong>.</p>
       <div class="goal-btns" id="goalBtns" role="group" aria-label="Tu objetivo en la TAV">
         <button type="button" data-goal="recuperar" aria-pressed="false">Reprobé un ramo<small>quiero recuperar un pendiente</small></button>
         <button type="button" data-goal="adelantar" aria-pressed="false">Quiero adelantar<small>quiero avanzar un ramo</small></button>
         <button type="button" data-goal="optativo" aria-pressed="false">Me falta un optativo<small>quiero un ramo que yo elijo</small></button>
       </div>
-      <p class="goal-tip" id="goalTip" aria-live="polite">👆 Toca una opción y se abre tu menú. Si te equivocas, puedes cambiarla cuando quieras.</p>
+      <p class="goal-tip" id="goalTip" aria-live="polite">Si te equivocas, puedes cambiar tu caso cuando quieras tocando otra opción de arriba.</p>
     </div>
 
     <div class="menu-cerrado" id="menuCerrado">
       <div class="arrow" aria-hidden="true">👆</div>
-      <h3>Tu menú se abre cuando elijas <span class="y">tu caso</span></h3>
-      <p>¿<strong>Reprobaste un ramo</strong> o <strong>quieres adelantar</strong>? Toca una opción de arriba y recién ahí te preguntamos el semestre, tu carrera y tu horario.</p>
+      <h3>Aquí se abre tu <span class="y">menú</span></h3>
+      <p>Elige tu caso arriba 👆 y aquí aparecen los pasos siguientes: <strong>tu semestre, tu carrera y tu horario</strong>.</p>
     </div>
 
     <div id="menuBuscador" hidden>
@@ -1123,26 +1123,20 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
         "Si no aparece el tuyo, toca <strong>Lo recomendado</strong> para ver también optativos y ramos de semestres anteriores." + carreraHint;
     } else if(semEsNumero() && state.goal === "recuperar"){
       document.getElementById("semExactBtn").textContent = "Solo " + state.semestre + "\u00b0";
-      semHelp.innerHTML = "¡Bien! Pasas a <strong>" + state.semestre + "\u00b0</strong>. Como <strong>reprobaste un ramo</strong>, " +
-        "abajo ves primero los de <strong>semestres anteriores</strong> (puede ser tu pendiente), " +
-        "después los de <strong>" + state.semestre + "\u00b0</strong> y los <strong>optativos</strong>. " +
+      semHelp.innerHTML = "¡Bien! Pasas a <strong>" + state.semestre + "\u00b0</strong>. Abajo ves primero los de <strong>semestres anteriores</strong> " +
+        "(puede ser tu pendiente), después los de <strong>" + state.semestre + "\u00b0</strong> y los <strong>optativos</strong>. " +
         "No te mostramos ramos de semestres más adelante que el tuyo." + carreraHint;
     } else if(semEsNumero()){
       document.getElementById("semExactBtn").textContent = "Solo " + state.semestre + "\u00b0";
       var anteriores = +state.semestre > 1
-        ? " Después van los de <strong>semestres anteriores</strong>, por si tienes uno pendiente o reprobado."
+        ? " Después van los de <strong>semestres anteriores</strong>."
         : "";
       semHelp.innerHTML = "¡Bien! Pasas a <strong>" + state.semestre + "\u00b0</strong>. Abajo ves primero los ramos de <strong>" +
         state.semestre + "\u00b0</strong> y los <strong>optativos</strong>." + anteriores +
         " No te mostramos ramos de semestres más adelante que el tuyo." + carreraHint;
     } else {
-      var goalHint = state.goal === "recuperar"
-        ? " Así te mostramos primero los ramos de <strong>semestres anteriores</strong>, donde puede estar tu pendiente."
-        : state.goal === "adelantar"
-          ? " Así te mostramos primero los ramos de ese semestre, los que puedes <strong>adelantar</strong>."
-          : "";
       semHelp.innerHTML = "Toca el número del semestre al que pasas. Ejemplo: si terminaste 6\u00b0, toca <strong>7\u00b0</strong>. " +
-        "Si no estás seguro, no pasa nada: deja <strong>No sé</strong> y sigue con el paso 2." + goalHint;
+        "Si no estás seguro, no pasa nada: deja <strong>No sé</strong> y sigue con el paso 2.";
     }
   }
   semGrid.addEventListener("click", function(e){
@@ -1182,32 +1176,14 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
      - recuperar: los pendientes (semestres anteriores) van primero.
      - adelantar: los ramos del semestre al que pasas van primero.
      - optativo: parte filtrado en optativos. */
+  /* Al elegir, solo confirmamos y decimos el paso siguiente: el caso
+     se pregunta una sola vez, arriba, y no se repite en el menú. */
   var GOAL_TIPS = {
-    recuperar: "<strong>Tu ramo reprobado va primero.</strong> Tu menú ya se abrió abajo \uD83D\uDC47 Haz esto: <strong>1)</strong> en el paso 1 toca el semestre al que pasas; <strong>2)</strong> en el paso 2 elige tu carrera; <strong>3)</strong> busca tu ramo en la lista (va a decir \u00abpuede ser un pendiente\u00bb) o escribe su nombre en el paso 3. Si está en San Bernardo, elige esa opción.",
-    adelantar: "<strong>Adelanta con calma.</strong> Tu menú ya se abrió abajo \uD83D\uDC47 Haz esto: <strong>1)</strong> en el paso 1 toca el semestre al que pasas; <strong>2)</strong> elige tu carrera y tu horario; <strong>3)</strong> mira primero los ramos que dicen \u00abes de tu semestre\u00bb. Las clases de verano son intensivas (4 de enero al 8 de febrero): no te sobrecargues.",
-    optativo: "<strong>Un optativo es un ramo que tú eliges.</strong> Tu menú ya se abrió abajo \uD83D\uDC47 y ya marcamos <strong>Optativos</strong> por ti en el paso 1. Haz esto: <strong>1)</strong> en el paso 2 elige tu carrera y tu horario; <strong>2)</strong> elige el que más te guste o te acomode. Algunos son <strong>\uD83D\uDCBB online</strong> (desde tu casa): en el paso 2 puedes pedir solo online o solo presencial. Antes de inscribirlo, confirma que te sirva para tu carrera."
+    recuperar: "Listo ✅ Tu menú ya se abrió abajo \uD83D\uDC47 <strong>1)</strong> toca el semestre al que pasas; <strong>2)</strong> elige tu carrera; <strong>3)</strong> busca en la lista el ramo que dice \u00abpuede ser un pendiente\u00bb o escribe su nombre en el paso 3.",
+    adelantar: "Listo ✅ Tu menú ya se abrió abajo \uD83D\uDC47 <strong>1)</strong> toca el semestre al que pasas; <strong>2)</strong> elige tu carrera y tu horario; <strong>3)</strong> mira primero los ramos que dicen \u00abes de tu semestre\u00bb. Ojo: las clases de verano son intensivas (4 de enero al 8 de febrero), no te sobrecargues.",
+    optativo: "Listo ✅ Tu menú ya se abrió abajo \uD83D\uDC47 y ya marcamos <strong>Optativos</strong> por ti. <strong>1)</strong> elige tu carrera y tu horario en el paso 2; <strong>2)</strong> elige el que más te guste. Antes de inscribirlo, confirma que te sirva para tu carrera."
   };
-  var GOAL_UI = {
-    recuperar: {
-      kicker: "Reprobaste un ramo · Tus pendientes van primero",
-      guide: "¿A qué semestre pasas? Tu pendiente va primero",
-      titulo: "Paso 1 · ¿A qué semestre pasas? Tu pendiente es de un semestre anterior",
-      ejemplo: "Ejemplo: si terminaste 6\u00b0, toca 7\u00b0. Si no sabes, deja \u00abNo sé\u00bb."
-    },
-    adelantar: {
-      kicker: "Quieres adelantar · Los ramos de tu semestre van primero",
-      guide: "¿A qué semestre pasas? Esos ramos van primero",
-      titulo: "Paso 1 · ¿A qué semestre pasas? Esos son los ramos que puedes adelantar",
-      ejemplo: "Ejemplo: si terminaste 6\u00b0, toca 7\u00b0. Si no sabes, deja \u00abNo sé\u00bb."
-    },
-    optativo: {
-      kicker: "Te falta un optativo · Ya filtramos solo optativos",
-      guide: "Optativos ya marcados para ti",
-      titulo: "Paso 1 · Ya marcamos Optativos por ti",
-      ejemplo: "Si además quieres ver ramos de tu semestre, toca su número. Si no, sigue al paso 2."
-    }
-  };
-  var GOAL_TIP_INICIAL = "\uD83D\uDC46 Toca una opción y se abre tu menú. Si te equivocas, puedes cambiarla cuando quieras.";
+  var GOAL_TIP_INICIAL = "Si te equivocas, puedes cambiar tu caso cuando quieras tocando otra opción de arriba.";
   var goalBtns = document.getElementById("goalBtns");
   var goalTip = document.getElementById("goalTip");
   var menuBuscador = document.getElementById("menuBuscador");
@@ -1222,13 +1198,12 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     Array.prototype.forEach.call(goalBtns.querySelectorAll("button"), function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-goal") === g ? "true" : "false");
     });
-    var ui = GOAL_UI[g];
-    if(ui){
-      document.getElementById("stationKicker").textContent = ui.kicker;
-      document.getElementById("guidePaso1").textContent = ui.guide;
-      document.getElementById("paso1Titulo").textContent = ui.titulo;
-      document.getElementById("paso1Ejemplo").textContent = ui.ejemplo;
-    }
+    /* El menú de abajo no repite tu caso: solo pregunta semestre,
+       carrera y horario. Solo cambia el ejemplo del paso 1 si ya
+       marcamos Optativos por ti. */
+    document.getElementById("paso1Ejemplo").textContent = g === "optativo"
+      ? "Si además quieres ver ramos de tu semestre, toca su número. Si no, sigue al paso 2."
+      : "Ejemplo: si terminaste 6\u00b0, toca 7\u00b0. Si no sabes, deja \u00abNo sé\u00bb.";
     menuBuscador.hidden = false;
     menuCerrado.hidden = true;
     updateSemUI(); render();
@@ -1325,9 +1300,6 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   }
   function filtrosTxt(){
     var parts = [];
-    if(state.goal === "recuperar") parts.push("reprobaste un ramo");
-    else if(state.goal === "adelantar") parts.push("quieres adelantar");
-    else if(state.goal === "optativo") parts.push("te falta un optativo");
     if(state.semestre === "optativos") parts.push("solo optativos");
     else if(semEsNumero()){
       parts.push(state.semExact ? "solo " + state.semestre + "\u00b0 semestre"
@@ -1553,9 +1525,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     else if(semEsNumero()){
       semPrefix = state.semExact
         ? "Solo ramos de " + state.semestre + "\u00b0 semestre. "
-        : state.goal === "recuperar"
-          ? "Pasas a " + state.semestre + "\u00b0: primero van los pendientes de semestres anteriores, después tus ramos y los optativos. "
-          : "Pasas a " + state.semestre + "\u00b0: primero van tus ramos y los optativos, después los pendientes. ";
+        : "Pasas a " + state.semestre + "\u00b0. ";
     }
     if(autoShow){
       noteEl.textContent = "Con tus filtros salían 0, pero tu ramo sí existe en la oferta TAV. " +
@@ -1568,7 +1538,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       noteEl.textContent = "Estás viendo solo ramos online 💻: clases en vivo por internet, desde tu casa, sin ir a ninguna sede. " +
         "Fíjate bien en el horario de cada uno: tienes que conectarte a esa hora, como una clase normal.";
     } else if(!state.q && !state.jornada && !state.carrera && !state.semestre && !state.modalidad){
-      noteEl.textContent = "Ya elegiste tu caso. Ahora toca tu semestre y tu carrera arriba y la lista se achica sola. San Bernardo siempre va primero.";
+      noteEl.textContent = "Ahora toca tu semestre y tu carrera arriba y la lista se achica sola. San Bernardo siempre va primero.";
     } else if(sedeKeys.length){
       noteEl.textContent = "Estás viendo solo " + sedeKeys.map(sedeLabel).join(", ") +
         ". Para ver los demás lugares, toca ese botón de nuevo o \u00abVer todos los lugares\u00bb.";
@@ -2490,7 +2460,6 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "optativos": ["kou opsyonèl yo", "electives"],
     "Después van los de": ["Apre sa, kou", "Then come the courses from"],
     "semestres anteriores": ["semès anvan yo", "previous semesters"],
-    ", por si tienes uno pendiente o reprobado.": [", si w gen youn ki rete oswa w te echwe.", ", in case you have one pending or failed."],
     "No te mostramos ramos de semestres más adelante que el tuyo.": ["Nou pa montre w kou semès ki pi devan pase pa w la.", "We do not show you courses from semesters ahead of yours."],
     "Toca el número del semestre al que pasas. Ejemplo: si terminaste 6°, toca": ["Touche nimewo semès w ap pase ladan l la. Egzanp: si w fini 6yèm, touche", "Tap the number of the semester you are moving into. Example: if you finished 6th, tap"],
     ". Si no estás seguro, no pasa nada: deja": [". Si w pa sèten, pa gen pwoblèm: kite", ". If you are not sure, no problem: leave"],
@@ -2635,19 +2604,18 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "Ya guardaste 2 (el máximo)": ["Ou sove 2 deja (maksimòm nan)", "You already saved 2 (the maximum)"],
     "Texto copiado. Pégalo en los grupos de WhatsApp de tu carrera ✓": ["Tèks la kopye. Kole l nan gwoup WhatsApp pwogram ou a ✓", "Text copied. Paste it in your program WhatsApp groups ✓"],
     "No se pudo copiar automáticamente. Mantén presionado el texto para copiarlo.": ["Nou pa t ka kopye l otomatikman. Kenbe tèks la peze pou w kopye l.", "It could not be copied automatically. Press and hold the text to copy it."],
-    "Tu ramo reprobado va primero.": ["Kou w te echwe a an premye.", "Your failed course comes first."],
-    "Haz esto:": ["Fè sa:", "Do this:"],
-    "en el paso 1 toca el semestre al que pasas;": ["nan etap 1 a touche semès w ap pase ladan l la;", "in step 1 tap the semester you are moving into;"],
-    "en el paso 2 elige tu carrera;": ["nan etap 2 a chwazi pwogram ou a;", "in step 2 choose your program;"],
-    "busca tu ramo en la lista (va a decir «puede ser un pendiente») o escribe su nombre en el paso 3. Si está en San Bernardo, elige esa opción.": ["chèche kou ou a nan lis la (l ap di «li ka yon kou ki rete») oswa ekri non l nan etap 3 a. Si l nan San Bernardo, chwazi opsyon sa a.", "look for your course in the list (it will say “may be a pending one”) or write its name in step 3. If it is at San Bernardo, choose that option."],
-    "Adelanta con calma.": ["Pran devan trankil.", "Get ahead calmly."],
+    "Listo ✅ Tu menú ya se abrió abajo 👇": ["Pare ✅ Meni ou a louvri anba a deja 👇", "Done ✅ Your menu already opened below 👇"],
+    "toca el semestre al que pasas;": ["touche semès w ap pase ladan l la;", "tap the semester you are moving into;"],
+    "elige tu carrera;": ["chwazi pwogram ou a;", "choose your program;"],
+    "busca en la lista el ramo que dice «puede ser un pendiente» o escribe su nombre en el paso 3.": ["chèche nan lis la kou ki di «li ka yon kou ki rete» a oswa ekri non l nan etap 3 a.", "look in the list for the course that says “may be a pending one” or write its name in step 3."],
     "elige tu carrera y tu horario;": ["chwazi pwogram ou ak orè w;", "choose your program and your schedule;"],
-    "mira primero los ramos que dicen «es de tu semestre». Las clases de verano son intensivas (4 de enero al 8 de febrero): no te sobrecargues.": ["gade an premye kou ki di «li nan semès ou a». Klas ete yo entansif (4 janvye rive 8 fevriye): pa chaje tèt ou twòp.", "first look at the courses that say “it is from your semester”. Summer classes are intensive (January 4 to February 8): do not overload yourself."],
-    "Un optativo es un ramo que tú eliges.": ["Yon kou opsyonèl se yon kou ou chwazi.", "An elective is a course you choose."],
+    "mira primero los ramos que dicen «es de tu semestre». Ojo: las clases de verano son intensivas (4 de enero al 8 de febrero), no te sobrecargues.": ["gade an premye kou ki di «li nan semès ou a» yo. Atansyon: klas ete yo entansif (4 janvye rive 8 fevriye), pa chaje tèt ou twòp.", "first look at the courses that say “it is from your semester”. Careful: summer classes are intensive (January 4 to February 8), do not overload yourself."],
+    "Listo ✅ Tu menú ya se abrió abajo 👇 y ya marcamos": ["Pare ✅ Meni ou a louvri anba a deja 👇 epi nou make", "Done ✅ Your menu already opened below 👇 and we already marked"],
+    "por ti.": ["pou ou.", "for you."],
+    "elige tu carrera y tu horario en el paso 2;": ["chwazi pwogram ou ak orè w nan etap 2 a;", "choose your program and your schedule in step 2;"],
+    "elige el que más te guste. Antes de inscribirlo, confirma que te sirva para tu carrera.": ["chwazi sa w pi renmen an. Anvan w enskri l, konfime li bon pou pwogram ou a.", "choose the one you like most. Before enrolling in it, confirm it counts for your program."],
     "en el paso 1 toca el botón": ["nan etap 1 a touche bouton", "in step 1 tap the"],
     ";": [";", " button;"],
-    "elige el que más te guste o te acomode. Algunos son": ["chwazi sa w pi renmen oswa ki pi bon pou ou a. Gen kèk ki", "choose the one you like most or that suits you best. Some are"],
-    "(desde tu casa): en el paso 2 puedes pedir solo online o solo presencial. Antes de inscribirlo, confirma que te sirva para tu carrera.": ["(lakay ou): nan etap 2 a ou ka mande sèlman online oswa sèlman an pèsòn. Anvan w enskri l, konfime li bon pou pwogram ou a.", "(from home): in step 2 you can ask for only online or only in person. Before enrolling in it, confirm it counts for your program."],
     "✓ Soy de malla antigua": ["✓ Mwen nan ansyen plan an", "✓ I am on the old plan"],
     "Listo. Cuando pidas ayuda por WhatsApp, el mensaje va a decir que eres de": ["Pare. Lè w mande èd sou WhatsApp, mesaj la ap di ou nan", "Done. When you ask for help on WhatsApp, the message will say you are on the"],
     ", para que te confirmen la equivalencia.": [", pou yo konfime ekivalans la ba ou.", ", so they confirm the equivalence for you."],
@@ -2667,41 +2635,21 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "opciones?": ["opsyon?", "options?"],
     ". Solo toca algunas opciones: primero": [". Ou sèlman bezwen touche kèk opsyon: an premye", ". Just tap a few options: first"],
     "¿": ["", ""],
-    "(¿reprobaste o quieres adelantar?), tu semestre, tu carrera y el": ["(èske w te echwe yon kou oswa w vle pran devan?), semès ou, pwogram ou a ak", "(did you fail a course or do you want to get ahead?), your semester, your program and the"],
-    "Antes de preguntarte el semestre: toca tu caso. Según lo que elijas, se abre tu menú y ordenamos la lista para ti. Dato importante: en verano puedes inscribir": ["Anvan nou mande w semès la: touche ka ou a. Selon sa w chwazi a, meni ou a ap louvri epi n ap ranje lis la pou ou. Enfòmasyon enpòtan: nan ete ou ka enskri", "Before asking your semester: tap your situation. Depending on what you choose, your menu opens and we sort the list for you. Important: in summer you can enroll in"],
+    ", tu semestre, tu carrera y el": [", semès ou, pwogram ou a ak", ", your semester, your program and the"],
+    "Elige la opción que más se parece a lo tuyo y se abre tu menú; ordenamos la lista según tu caso y no te lo volvemos a preguntar. Dato importante: en verano puedes inscribir": ["Chwazi opsyon ki pi sanble ak ka pa w la epi meni ou a ap louvri; n ap ranje lis la selon ka ou a epi nou p ap mande w li ankò. Enfòmasyon enpòtan: nan ete ou ka enskri", "Choose the option that looks most like your situation and your menu opens; we sort the list for your situation and we will not ask you again. Important: in summer you can enroll in"],
     "quiero recuperar un pendiente": ["mwen vle repran yon kou ki rete", "I want to retake a pending course"],
     "quiero avanzar un ramo": ["mwen vle avanse yon kou", "I want to take a course ahead of time"],
     "quiero un ramo que yo elijo": ["mwen vle yon kou mwen chwazi", "I want a course I choose"],
-    "👆 Toca una opción y se abre tu menú. Si te equivocas, puedes cambiarla cuando quieras.": ["👆 Touche yon opsyon epi meni ou a ap louvri. Si w fè erè, ou ka chanje l nenpòt lè.", "👆 Tap an option and your menu opens. If you make a mistake, you can change it anytime."],
-    "Tu menú se abre cuando elijas": ["Meni ou a ap louvri lè w chwazi", "Your menu opens when you choose"],
-    "Reprobaste un ramo": ["Ou te echwe yon kou", "You failed a course"],
+    "Si te equivocas, puedes cambiar tu caso cuando quieras tocando otra opción de arriba.": ["Si w fè erè, ou ka chanje ka ou a nenpòt lè lè w touche yon lòt opsyon anwo a.", "If you make a mistake, you can change your situation anytime by tapping another option above."],
+    "Aquí se abre tu": ["Isit la", "Here your"],
+    "menú": ["meni ou a ap louvri", "menu opens"],
+    "Elige tu caso arriba 👆 y aquí aparecen los pasos siguientes:": ["Chwazi ka ou a anwo a 👆 epi etap ki vin apre yo ap parèt isit la:", "Choose your situation above 👆 and the next steps appear here:"],
+    "tu semestre, tu carrera y tu horario": ["semès ou, pwogram ou a ak orè w la", "your semester, your program and your schedule"],
     "o": ["oswa", "or"],
-    "quieres adelantar": ["ou vle pran devan", "you want to get ahead"],
-    "? Toca una opción de arriba y recién ahí te preguntamos el semestre, tu carrera y tu horario.": ["? Touche yon opsyon anwo a epi se lè sa a n ap mande w semès la, pwogram ou a ak orè w la.", "? Tap an option above and only then will we ask your semester, your program and your schedule."],
-    "Tu menú ya se abrió abajo 👇 Haz esto:": ["Meni ou a louvri anba a deja 👇 Fè sa:", "Your menu already opened below 👇 Do this:"],
-    "Tu menú ya se abrió abajo 👇 y ya marcamos": ["Meni ou a louvri anba a deja 👇 epi nou make", "Your menu already opened below 👇 and we already marked"],
-    "por ti en el paso 1. Haz esto:": ["pou ou nan etap 1 a. Fè sa:", "for you in step 1. Do this:"],
-    "en el paso 2 elige tu carrera y tu horario;": ["nan etap 2 a chwazi pwogram ou ak orè w;", "in step 2 choose your program and your schedule;"],
-    "Reprobaste un ramo · Tus pendientes van primero": ["Ou te echwe yon kou · Kou ki rete yo an premye", "You failed a course · Your pending courses come first"],
-    "Quieres adelantar · Los ramos de tu semestre van primero": ["Ou vle pran devan · Kou semès ou yo an premye", "You want to get ahead · Your semester courses come first"],
-    "Te falta un optativo · Ya filtramos solo optativos": ["Ou manke yon kou opsyonèl · Nou filtre sèlman kou opsyonèl deja", "You need an elective · We already filtered to electives only"],
-    "¿A qué semestre pasas? Tu pendiente va primero": ["Nan ki semès w ap pase? Kou ki rete w la an premye", "Which semester are you moving into? Your pending course comes first"],
-    "¿A qué semestre pasas? Esos ramos van primero": ["Nan ki semès w ap pase? Kou sa yo an premye", "Which semester are you moving into? Those courses come first"],
-    "Optativos ya marcados para ti": ["Kou opsyonèl make pou ou deja", "Electives already marked for you"],
-    "Paso 1 · ¿A qué semestre pasas? Tu pendiente es de un semestre anterior": ["Etap 1 · Nan ki semès w ap pase? Kou ki rete w la se nan yon semès anvan", "Step 1 · Which semester are you moving into? Your pending course is from a previous semester"],
-    "Paso 1 · ¿A qué semestre pasas? Esos son los ramos que puedes adelantar": ["Etap 1 · Nan ki semès w ap pase? Se kou sa yo ou ka pran devan", "Step 1 · Which semester are you moving into? Those are the courses you can take ahead"],
-    "Paso 1 · Ya marcamos Optativos por ti": ["Etap 1 · Nou make Kou opsyonèl pou ou deja", "Step 1 · We already marked Electives for you"],
     "Si además quieres ver ramos de tu semestre, toca su número. Si no, sigue al paso 2.": ["Si w vle wè kou semès ou yo tou, touche nimewo l la. Si non, kontinye nan etap 2 a.", "If you also want to see courses from your semester, tap its number. Otherwise, continue to step 2."],
-    ". Como": [". Paske", ". Since"],
-    "reprobaste un ramo": ["ou te echwe yon kou", "you failed a course"],
-    ", abajo ves primero los de": [", anba a w ap wè an premye kou", ", below you first see the courses from"],
     "(puede ser tu pendiente), después los de": ["(li ka kou ki rete w la), apre sa kou", "(it may be your pending one), then the courses of"],
     ". No te mostramos ramos de semestres más adelante que el tuyo.": [". Nou pa montre w kou semès ki pi devan pase pa w la.", ". We do not show you courses from semesters ahead of yours."],
-    "y sigue con el paso 2. Así te mostramos primero los ramos de": ["epi kontinye ak etap 2 a. Konsa n ap montre w an premye kou", "and continue with step 2. That way we first show you the courses from"],
-    ", donde puede estar tu pendiente.": [", kote kou ki rete w la ka ye a.", ", where your pending course may be."],
-    "y sigue con el paso 2. Así te mostramos primero los ramos de ese semestre, los que puedes": ["epi kontinye ak etap 2 a. Konsa n ap montre w an premye kou semès sa a, sa w ka", "and continue with step 2. That way we first show you that semester's courses, the ones you can"],
-    "adelantar": ["pran devan", "take ahead"],
-    "Ya elegiste tu caso. Ahora toca tu semestre y tu carrera arriba y la lista se achica sola. San Bernardo siempre va primero.": ["Ou chwazi ka ou a deja. Kounye a touche semès ou ak pwogram ou anwo a epi lis la ap vin pi piti pou kont li. San Bernardo toujou an premye.", "You already chose your situation. Now tap your semester and your program above and the list narrows on its own. San Bernardo always comes first."]
+    "Ahora toca tu semestre y tu carrera arriba y la lista se achica sola. San Bernardo siempre va primero.": ["Kounye a touche semès ou ak pwogram ou anwo a epi lis la ap vin pi piti pou kont li. San Bernardo toujou an premye.", "Now tap your semester and your program above and the list narrows on its own. San Bernardo always comes first."]
   };
   D["💻 Online · desde tu casa"] = ["💻 Online · lakay ou", "💻 Online · from home"];
   D["💻 Online (desde tu casa)"] = ["💻 Online (lakay ou)", "💻 Online (from home)"];
@@ -2723,14 +2671,10 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     if(s === "Solo optativos. ") return pick(["Sèlman kou opsyonèl. ", "Only electives. "]);
     m = s.match(/^Solo ramos de (\d°) semestre\. $/);
     if(m) return pick(["Sèlman kou semès " + m[1] + ". ", "Only semester " + m[1] + " courses. "]);
-    m = s.match(/^Pasas a (\d°): primero van los pendientes de semestres anteriores, después tus ramos y los optativos\. $/);
+    m = s.match(/^Pasas a (\d°)\. $/);
     if(m) return pick([
-      "W ap pase nan " + m[1] + ": kou ki rete nan semès anvan yo an premye, apre sa kou ou yo ak kou opsyonèl yo. ",
-      "You are moving into " + m[1] + ": pending courses from previous semesters first, then your courses and electives. "]);
-    m = s.match(/^Pasas a (\d°): primero van tus ramos y los optativos, después los pendientes\. $/);
-    if(m) return pick([
-      "W ap pase nan " + m[1] + ": kou ou yo ak kou opsyonèl yo an premye, apre sa kou ki rete yo. ",
-      "You are moving into " + m[1] + ": your courses and electives first, then the pending ones. "]);
+      "W ap pase nan " + m[1] + ". ",
+      "You are moving into " + m[1] + ". "]);
     return s;
   }
   function sedeLabelsTr(s){
@@ -2739,9 +2683,6 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   function filtrosTr(s){
     return s.split(" · ").map(function(part){
       var m;
-      if(part === "reprobaste un ramo") return pick(["ou te echwe yon kou", "you failed a course"]);
-      if(part === "quieres adelantar") return pick(["ou vle pran devan", "you want to get ahead"]);
-      if(part === "te falta un optativo") return pick(["ou manke yon kou opsyonèl", "you need an elective"]);
       if(part === "solo optativos") return pick(["sèlman kou opsyonèl", "only electives"]);
       m = part.match(/^solo (\d°) semestre$/);
       if(m) return pick(["sèlman kou semès " + m[1], "only semester " + m[1] + " courses"]);
@@ -2806,15 +2747,15 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       function(m){ return pick([
         "W ap wè sèlman " + sedeLabelsTr(m[1]) + ". Pou w wè lòt kote yo, touche bouton sa a ankò oswa «Gade tout kote yo».",
         "You are seeing only " + sedeLabelsTr(m[1]) + ". To see the other places, tap that button again or “See all places”."]); }],
-    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°: primero van tus ramos y los optativos, después los pendientes\. |Pasas a \d°: primero van los pendientes de semestres anteriores, después tus ramos y los optativos\. )?Ojo: esto no está en San Bernardo( de día o de noche| de día| de noche)\. Sí está en: (.+)\. Puedes elegir igual uno de esos lugares\.$/,
+    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°\. )?Ojo: esto no está en San Bernardo( de día o de noche| de día| de noche)\. Sí está en: (.+)\. Puedes elegir igual uno de esos lugares\.$/,
       function(m){ return semPrefixTr(m[1] || "") + pick([
         "Atansyon: sa a pa nan San Bernardo" + jornadaTxtTr(m[2]) + ". Li nan: " + sedeLabelsTr(m[3]) + ". Ou ka chwazi youn nan kote sa yo kanmenm.",
         "Careful: this is not at San Bernardo" + jornadaTxtTr(m[2]) + ". It is at: " + sedeLabelsTr(m[3]) + ". You can still choose one of those places."]); }],
-    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°: primero van tus ramos y los optativos, después los pendientes\. |Pasas a \d°: primero van los pendientes de semestres anteriores, después tus ramos y los optativos\. )?Hay opciones en (\d+) (?:lugar|lugares)( de día o de noche| de día| de noche)\. San Bernardo va primero, con (\d+) (?:opción|opciones)\.$/,
+    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°\. )?Hay opciones en (\d+) (?:lugar|lugares)( de día o de noche| de día| de noche)\. San Bernardo va primero, con (\d+) (?:opción|opciones)\.$/,
       function(m){ return semPrefixTr(m[1] || "") + pick([
         "Gen opsyon nan " + m[2] + " kote" + jornadaTxtTr(m[3]) + ". San Bernardo an premye, ak " + m[4] + " opsyon.",
         "There are options in " + m[2] + (m[2] === "1" ? " place" : " places") + jornadaTxtTr(m[3]) + ". San Bernardo comes first, with " + m[4] + (m[4] === "1" ? " option." : " options.")]); }],
-    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°: primero van tus ramos y los optativos, después los pendientes\. |Pasas a \d°: primero van los pendientes de semestres anteriores, después tus ramos y los optativos\. )?No encontramos nada( de día o de noche| de día| de noche) con lo que elegiste\. Abajo te damos ideas para probar\.$/,
+    [/^(Solo optativos\. |Solo ramos de \d° semestre\. |Pasas a \d°\. )?No encontramos nada( de día o de noche| de día| de noche) con lo que elegiste\. Abajo te damos ideas para probar\.$/,
       function(m){ return semPrefixTr(m[1] || "") + pick([
         "Nou pa jwenn anyen" + jornadaTxtTr(m[2]) + " ak sa w te chwazi a. Anba a nou ba w lide pou w eseye.",
         "We found nothing" + jornadaTxtTr(m[2]) + " with what you chose. Below we give you ideas to try."]); }],
