@@ -191,7 +191,10 @@
   .empty h3{margin:0 0 8px;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:34px}
   .empty p{margin:0 auto 20px;color:var(--muted);font-size:17px;line-height:1.5;max-width:52ch}
   .empty .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-  .more{display:flex;justify-content:center;margin-top:24px}
+  .more{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+  .calza-head{grid-column:1/-1;margin:22px 0 -2px;padding:14px 18px;border-radius:var(--radius);background:var(--panel);border:2px solid var(--yellow);font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(24px,4.2vw,34px);line-height:1.05}
+  .calza-head.no{border-color:#8a6d00;color:var(--yellow)}
+  .calza-head:first-child{margin-top:0}
   .more .btn{min-width:min(420px,100%)}
 
   /* Tray: mi lista */
@@ -612,7 +615,7 @@
   <!-- BUSCADOR -->
   <section id="buscador" aria-labelledby="busca">
     <h2 id="busca">Encuentra tu <span class="y">ramo</span></h2>
-    <p class="sub">No necesitas saber códigos ni elegir sede. Primero toca tu caso y se abre el menú de tu caso, que parte por tu carrera; después responde tocando botones, y la lista se va achicando sola hasta mostrarte tus opciones.</p>
+    <p class="sub">No necesitas saber códigos ni elegir sede. Primero toca tu caso y se abre el menú de tu caso, que parte por tu carrera; después responde tocando botones: tus opciones suben primero y ninguna se esconde, porque los filtros solo ordenan y avisan.</p>
 
     <div class="goal" id="goalBox">
       <h3>Primero, cuéntanos <span class="y">tu caso</span></h3>
@@ -645,8 +648,8 @@
       <div class="filter-label" id="tituloCarrera">Paso 1 · Tu carrera, tu horario y cómo quieres las clases</div>
       <div class="filters2">
         <div>
-          <p class="field-label">¿Qué estudias? <span>Elige tu carrera para ver solo tus ramos.</span></p>
-          <select class="carrera" id="carreraSel" aria-label="Filtrar por carrera"></select>
+          <p class="field-label">¿Qué estudias? <span>Elige tu carrera y tus ramos salen primero. Ningún filtro esconde opciones.</span></p>
+          <select class="carrera" id="carreraSel" aria-label="Elegir tu carrera"></select>
         </div>
         <div>
           <p class="field-label">¿En qué horario puedes ir a clases?</p>
@@ -683,9 +686,9 @@
         <button type="button" class="sem-chip" data-sem="8" aria-pressed="false">8°</button>
         <button type="button" class="sem-chip opt" data-sem="optativos" aria-pressed="false">Optativos</button>
       </div>
-      <div class="sem-mode" id="semMode" role="group" aria-label="Cómo filtrar por semestre" hidden>
+      <div class="sem-mode" id="semMode" role="group" aria-label="Cómo ordenar por semestre" hidden>
         <button type="button" data-sem-exact="0" aria-pressed="true">Lo recomendado</button>
-        <button type="button" data-sem-exact="1" aria-pressed="false" id="semExactBtn">Solo mi semestre</button>
+        <button type="button" data-sem-exact="1" aria-pressed="false" id="semExactBtn">Mi semestre primero</button>
       </div>
       <p class="sem-help" id="semHelp" aria-live="polite"></p>
       </div>
@@ -966,7 +969,6 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     lastList: [],
     printRows: [],
     printHeading: "",
-    verOcultos: false, /* ver también lo que los filtros escondían al buscar un ramo */
     mallaAntigua: false,
     miNumero: "", /* solo en memoria mientras la página está abierta */
     listaMsgPropia: ""
@@ -989,6 +991,41 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     });
   }
 
+  /* La oferta abrevia nombres («ADMIN. DE TRANSPORTE…», «PLANIF.…»,
+     «HERRAM.…») y el estudiante escribe la palabra completa
+     («administración de transporte y distribución»). Sin esto esa
+     búsqueda daba 0 y el ramo parecía no existir. Se agregan las
+     palabras completas solo al texto de búsqueda; el nombre que se
+     muestra sigue siendo el oficial de la oferta. */
+  var ABBR = {
+    adm: "administracion", admin: "administracion", depto: "departamento",
+    herram: "herramientas", planif: "planificacion", proy: "proyecto proyectos",
+    proc: "proceso procesos", sol: "solucion soluciones",
+    tec: "tecnico tecnica tecnologia", tecn: "tecnico tecnica tecnologia tecnologica",
+    tecnol: "tecnologia tecnologica tecnologicas", tecnolog: "tecnologia tecnologica tecnologicas",
+    cont: "contenido contabilidad", contab: "contabilidad", gest: "gestion",
+    intro: "introduccion", fund: "fundamentos", eva: "evaluacion",
+    sum: "suministro", resoluc: "resolucion", presup: "presupuesto",
+    crit: "critico critica", protecc: "proteccion", intern: "internacional interna interno",
+    info: "informacion informatica", infor: "informacion informatica",
+    comunic: "comunicacion", comunicac: "comunicacion", efect: "efectiva efectivo",
+    cuidad: "cuidado cuidados", sist: "sistema sistemas", contr: "contrato contratos",
+    rem: "remuneraciones", cal: "calidad", alim: "alimentos alimentacion",
+    log: "logistica logistico", market: "marketing", aplicac: "aplicaciones",
+    soft: "software", aut: "autonomia", apr: "aprendizaje", fut: "futuro",
+    prof: "profesional", fis: "fisiologia fisica", flebot: "flebotomia",
+    anat: "anatomia", asist: "asistencia asistente", implant: "implantologia implantes",
+    apl: "aplicada aplicado", pub: "publicos publico publica publicidad",
+    contemp: "contemporaneo contemporanea", proyecc: "proyeccion",
+    odont: "odontologia odontologico", teor: "teoria teorico",
+    entr: "entrenamiento", inve: "inventario", ejerci: "ejercicio",
+    exper: "experiencia", industr: "industria industrial", bas: "basico basica"
+  };
+  function expandAbbr(s){
+    var extra = norm(s).split(/[^a-z0-9]+/).map(function(w){ return ABBR[w] || ""; }).join(" ");
+    return s + " " + extra;
+  }
+
   /* Expand compact rows once */
   var ROWS = DATA.rows.map(function(r, i){
     var sede = DATA.sedes[r[0]];
@@ -1004,7 +1041,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       horarios: r[6] ? r[6].split("|") : [],
       docente: r[7] || "",
       niveles: niveles, esOptativo: esOptativo,
-      hay: norm(r[2] + " " + nombre + " " + carreras.join(" ") + " " + sede +
+      hay: norm(r[2] + " " + expandAbbr(nombre + " " + carreras.join(" ")) + " " + sede +
         (esOnline ? " online virtual en linea desde casa internet sin sede" : " presencial en sede") +
         (esOptativo ? " optativo optativos" : "") +
         (niveles.length ? " nivel semestre " + niveles.join(" ") : ""))
@@ -1090,10 +1127,10 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       b.setAttribute("aria-pressed", b.getAttribute("data-m") === state.modalidad ? "true" : "false");
     });
     if(state.modalidad === "online"){
-      modalidadHelp.innerHTML = "Estás viendo solo ramos <strong>💻 online</strong>: clases <strong>en vivo por internet</strong>, desde tu casa, sin ir a ninguna sede. " +
-        "Necesitas internet y conectarte puntual a la hora del horario, como una clase normal. En la oferta oficial aparecen como <strong>«Sede Virtual Sincrónica»</strong>.";
+      modalidadHelp.innerHTML = "Van primero los ramos <strong>💻 online</strong>: clases <strong>en vivo por internet</strong>, desde tu casa, sin ir a ninguna sede. " +
+        "Los demás igual salen abajo. Necesitas internet y conectarte puntual a la hora del horario, como una clase normal. En la oferta oficial aparecen como <strong>«Sede Virtual Sincrónica»</strong>.";
     } else if(state.modalidad === "presencial"){
-      modalidadHelp.innerHTML = "Estás viendo solo ramos <strong>🏫 presenciales</strong>: vas en persona a la sede que dice cada tarjeta. San Bernardo va primero.";
+      modalidadHelp.innerHTML = "Van primero los ramos <strong>🏫 presenciales</strong>: vas en persona a la sede que dice cada tarjeta. San Bernardo va primero y los demás igual salen abajo.";
     } else {
       modalidadHelp.innerHTML = "💻 <strong>Online</strong> = clases en vivo por internet, desde tu casa: no vas a ninguna sede. " +
         "🏫 <strong>Presencial</strong> = vas a la sede que dice la tarjeta. Si te sirven los dos, deja <strong>Cualquiera</strong>.";
@@ -1126,23 +1163,23 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       b.setAttribute("aria-pressed",
         (b.getAttribute("data-sem-exact") === "1") === state.semExact ? "true" : "false");
     });
-    if(semEsNumero()) document.getElementById("semExactBtn").textContent = "Solo " + state.semestre + "\u00b0";
+    if(semEsNumero()) document.getElementById("semExactBtn").textContent = state.semestre + "\u00b0 primero";
     var carreraHint = state.carrera ? "" :
-      " <strong>Vuelve al paso 1 y elige tu carrera</strong> y la lista se achica a tus ramos.";
+      " <strong>Vuelve al paso 1 y elige tu carrera</strong> y tus ramos suben primero.";
     if(state.semestre === "optativos"){
-      semHelp.innerHTML = "Estás viendo <strong>solo optativos</strong> (ramos que tú eliges). " +
+      semHelp.innerHTML = "Van primero los <strong>optativos</strong> (ramos que tú eliges). Los demás igual salen abajo. " +
         "Antes de inscribir uno, confirma que te sirva para tu carrera." + carreraHint;
     } else if(semEsNumero() && state.semExact && state.goal === "recuperar"){
-      semHelp.innerHTML = "Estás viendo <strong>solo ramos de " + state.semestre + "\u00b0 semestre</strong>, el semestre de tu ramo reprobado. " +
-        "Si no aparece, toca <strong>Lo recomendado</strong> para ver también los de semestres anteriores." + carreraHint;
+      semHelp.innerHTML = "Van primero los <strong>ramos de " + state.semestre + "\u00b0 semestre</strong>, el semestre de tu ramo reprobado. " +
+        "Los demás igual salen abajo, marcados «fuera de tus filtros»." + carreraHint;
     } else if(semEsNumero() && state.semExact){
-      semHelp.innerHTML = "Estás viendo <strong>solo ramos de " + state.semestre + "\u00b0 semestre</strong>. " +
-        "Si no aparece el tuyo, toca <strong>Lo recomendado</strong> para ver también optativos y ramos de semestres anteriores." + carreraHint;
+      semHelp.innerHTML = "Van primero los <strong>ramos de " + state.semestre + "\u00b0 semestre</strong>. " +
+        "Los demás igual salen abajo, marcados «fuera de tus filtros». Si tocas <strong>Lo recomendado</strong>, también suben los optativos y los de semestres anteriores." + carreraHint;
     } else if(semEsNumero() && state.goal === "recuperar"){
       semHelp.innerHTML = "¡Bien! Tu ramo reprobado era de <strong>" + state.semestre + "\u00b0</strong>. " +
         "Abajo ves primero los ramos de <strong>" + state.semestre + "\u00b0</strong> (puede ser ese ramo), " +
         "después los de <strong>semestres anteriores</strong> por si tienes otro pendiente, y los <strong>optativos</strong> al final. " +
-        "No te mostramos ramos de semestres posteriores a <strong>" + state.semestre + "\u00b0</strong>." + carreraHint;
+        "Los de semestres posteriores a <strong>" + state.semestre + "\u00b0</strong> van al final, marcados «fuera de tus filtros»: ningún filtro los esconde." + carreraHint;
     } else if(semEsNumero()){
       var anteriores = +state.semestre > 1
         ? " Después van los de <strong>semestres anteriores</strong>."
@@ -1150,7 +1187,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       semHelp.innerHTML = "¡Bien! Pasas a <strong>" + state.semestre + "\u00b0</strong>. " +
         "Los ramos de <strong>" + state.semestre + "\u00b0</strong> son los que puedes adelantar en verano: van primero, " +
         "después los <strong>optativos</strong>." + anteriores +
-        " No te mostramos ramos de semestres más adelante que el tuyo." + carreraHint;
+        " Los de semestres más adelante que el tuyo van al final, marcados «fuera de tus filtros»: ningún filtro los esconde." + carreraHint;
     } else if(state.goal === "recuperar"){
       semHelp.innerHTML = "Si ya escribiste el nombre de tu ramo en el paso 2, puedes saltar este paso. " +
         "Si no, toca el semestre en que estaba ese ramo. Ejemplo: si era de 4\u00b0, toca <strong>4\u00b0</strong>. " +
@@ -1375,35 +1412,30 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   }
   function filtrosTxt(){
     var parts = [];
-    if(state.semestre === "optativos") parts.push("solo optativos");
+    if(state.semestre === "optativos") parts.push("optativos primero");
     else if(semEsNumero()){
-      parts.push(state.semExact ? "solo " + state.semestre + "\u00b0 semestre"
+      parts.push(state.semExact ? state.semestre + "\u00b0 semestre primero"
         : state.goal === "recuperar" ? "tu ramo reprobado era de " + state.semestre + "\u00b0"
         : "pasas a " + state.semestre + "\u00b0");
     }
     if(state.carrera) parts.push("carrera: " + title(state.carrera));
-    if(state.modalidad === "online") parts.push("solo online 💻 (desde tu casa)");
-    else if(state.modalidad === "presencial") parts.push("solo presencial 🏫");
+    if(state.modalidad === "online") parts.push("online primero 💻 (desde tu casa)");
+    else if(state.modalidad === "presencial") parts.push("presencial primero 🏫");
     parts.push(state.jornada ? "horario " + (state.jornada === "Diurno" ? "de día" : "de noche") : "cualquier horario");
     if(state.q) parts.push("buscaste: " + state.q);
     return parts.join(" \u00b7 ");
   }
 
-  function filtered(ignoreSede, ignoreFilters){
+  /* REGLA DEL BUSCADOR: salen TODAS las combinaciones del Excel.
+     La búsqueda por nombre acota al ramo buscado (todas sus sedes,
+     jornadas y secciones); sin búsqueda salen las 1.808 opciones.
+     Los filtros (carrera, semestre, horario, online/presencial y
+     lugar) NUNCA esconden: solo ordenan —lo que calza va primero—
+     y avisan, marcando lo demás «fuera de tus filtros». */
+  function buscar(){
     var qn = norm(state.q);
     var tokens = qn.split(/\s+/).filter(Boolean);
-    var sedeKeys = Object.keys(state.sedes);
     var out = ROWS.filter(function(r){
-      if(ignoreFilters){
-        /* Ramo específico: se busca en TODA la oferta, sin carrera/semestre/jornada/sede */
-      } else {
-        if(!ignoreSede && sedeKeys.length && !state.sedes[r.sede]) return false;
-        if(state.jornada && r.jornada !== state.jornada && r.jornada !== "Diurno y Vespertino") return false;
-        if(state.modalidad === "online" && !r.online) return false;
-        if(state.modalidad === "presencial" && r.online) return false;
-        if(state.carrera && r.carreras.indexOf(state.carrera) < 0) return false;
-        if(!passesSemestre(r)) return false;
-      }
       for(var k = 0; k < tokens.length; k++){
         if(r.hay.indexOf(tokens[k]) < 0) return false;
       }
@@ -1425,6 +1457,21 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       return a.seccion.localeCompare(b.seccion, "es");
     });
     return out;
+  }
+  function hayFiltros(){
+    return !!(state.carrera || state.semestre || state.jornada || state.modalidad ||
+      Object.keys(state.sedes).length);
+  }
+  /* ¿Esta opción calza con todo lo que elegiste? Solo ordena y avisa. */
+  function calzaFiltros(r){
+    var sedeKeys = Object.keys(state.sedes);
+    if(sedeKeys.length && !state.sedes[r.sede]) return false;
+    if(state.jornada && r.jornada !== state.jornada && r.jornada !== "Diurno y Vespertino") return false;
+    if(state.modalidad === "online" && !r.online) return false;
+    if(state.modalidad === "presencial" && r.online) return false;
+    if(state.carrera && r.carreras.indexOf(state.carrera) < 0) return false;
+    if(!passesSemestre(r)) return false;
+    return true;
   }
 
   function horariosHtml(r){
@@ -1571,229 +1618,168 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
 
   var hiddenBoxEl = document.getElementById("hiddenBox");
   function render(){
-    /* Si cambian los filtros, el "ver igual" parte de nuevo */
-    var filterKey = [state.goal, state.q, state.carrera, state.semestre, state.semExact, state.jornada, state.modalidad,
-      Object.keys(state.sedes).sort().join(",")].join("|");
-    if(state._filterKey !== filterKey){ state._filterKey = filterKey; state.verOcultos = false; }
-    var listFiltered = filtered();
-    /* Ramo específico: también buscar en toda la oferta, ignorando filtros */
-    var allQ = state.q ? filtered(true, true) : listFiltered;
-    var hiddenCount = Math.max(0, allQ.length - listFiltered.length);
-    var autoShow = !!(state.q && !listFiltered.length && allQ.length);
-    var showAll = autoShow || (state.verOcultos && hiddenCount > 0);
-    var list = showAll ? allQ : listFiltered;
-    var filteredSet = {};
-    listFiltered.forEach(function(r){ filteredSet[r.i] = true; });
-    var avail = showAll ? allQ : filtered(true); /* dónde está disponible, sin el filtro de sede */
-    state.lastList = list;
+    /* Todas las combinaciones del Excel: la búsqueda acota al ramo,
+       los filtros solo ordenan (lo que calza primero) y avisan. */
+    var base = buscar();
+    var conFiltros = hayFiltros();
     var sedeKeys = Object.keys(state.sedes);
-    var jornadaTxt = state.jornada ? (state.jornada === "Diurno" ? " de día" : " de noche") : " de día o de noche";
+    var calzan = {}, nCalzan = 0;
+    base.forEach(function(r){
+      if(calzaFiltros(r)){ calzan[r.i] = true; nCalzan++; }
+    });
+    var ordenBase = {};
+    base.forEach(function(r, idx){ ordenBase[r.i] = idx; });
+    var list = base.slice().sort(function(a, b){
+      var ca = calzan[a.i] ? 0 : 1, cb = calzan[b.i] ? 0 : 1;
+      if(ca !== cb) return ca - cb;
+      /* Si tocó un lugar, ese lugar sube dentro de su grupo. */
+      if(sedeKeys.length){
+        var sa = state.sedes[a.sede] ? 0 : 1, sb = state.sedes[b.sede] ? 0 : 1;
+        if(sa !== sb) return sa - sb;
+      }
+      return ordenBase[a.i] - ordenBase[b.i];
+    });
+    var noCalzan = list.length - nCalzan;
+    state.lastList = list;
 
     var availCounts = {};
-    avail.forEach(function(r){ availCounts[r.sede] = (availCounts[r.sede] || 0) + 1; });
-    var availSedes = sedeOrder.filter(function(sd){ return availCounts[sd]; });
-    var sbCount = availCounts["SAN BERNARDO"] || 0;
+    base.forEach(function(r){ availCounts[r.sede] = (availCounts[r.sede] || 0) + 1; });
 
-    var yaFiltro = !!(state.q || state.carrera || state.semestre);
     countEl.innerHTML = "<b>" + list.length.toLocaleString("es-CL") + "</b> " +
-      (yaFiltro
-        ? (list.length === 1 ? "opción para ti" : "opciones para ti")
-        : (list.length === 1 ? "opción en total" : "opciones en total"));
-    var semPrefix = "";
-    if(state.semestre === "optativos") semPrefix = "Solo optativos. ";
-    else if(semEsNumero()){
-      semPrefix = state.semExact
-        ? "Solo ramos de " + state.semestre + "\u00b0 semestre. "
-        : state.goal === "recuperar"
-          ? "Tu ramo reprobado era de " + state.semestre + "\u00b0. "
-          : "Pasas a " + state.semestre + "\u00b0. ";
-    }
-    if(autoShow){
-      noteEl.textContent = "Con tus filtros salían 0, pero tu ramo sí existe en la oferta TAV. " +
-        "Te mostramos todas las opciones de \u00ab" + state.q + "\u00bb para que no te quedes sin verlo. " +
-        "Revisa el lugar, el horario y para qué carrera sirve cada una.";
-    } else if(showAll){
-      noteEl.textContent = "Estás viendo todas las opciones de \u00ab" + state.q + "\u00bb en la oferta TAV, " +
-        "también las que no calzan con tu carrera, semestre u horario. Esas van marcadas \u00abfuera de tus filtros\u00bb.";
-    } else if(state.modalidad === "online" && list.length){
-      noteEl.textContent = "Estás viendo solo ramos online 💻: clases en vivo por internet, desde tu casa, sin ir a ninguna sede. " +
-        "Fíjate bien en el horario de cada uno: tienes que conectarte a esa hora, como una clase normal.";
-    } else if(!state.q && !state.jornada && !state.carrera && !state.semestre && !state.modalidad){
-      noteEl.textContent = state.goal === "recuperar"
-        ? "Elige tu carrera arriba y escribe el nombre del ramo que reprobaste, o toca de qué semestre era, y la lista se achica sola. San Bernardo siempre va primero."
-        : state.goal === "optativo"
-          ? "Elige tu carrera y tu horario arriba y la lista de optativos se achica sola. San Bernardo siempre va primero."
-          : "Elige tu carrera arriba y toca a qué semestre pasas, y la lista se achica sola. San Bernardo siempre va primero.";
-    } else if(sedeKeys.length){
-      noteEl.textContent = "Estás viendo solo " + sedeKeys.map(sedeLabel).join(", ") +
-        ". Para ver los demás lugares, toca ese botón de nuevo o \u00abVer todos los lugares\u00bb.";
-    } else if(avail.length && !sbCount){
-      noteEl.textContent = semPrefix + "Ojo: esto no está en San Bernardo" + jornadaTxt + ". Sí está en: " +
-        availSedes.map(sedeLabel).join(", ") + ". Puedes elegir igual uno de esos lugares.";
-    } else if(avail.length){
-      noteEl.textContent = semPrefix + "Hay opciones en " + availSedes.length + (availSedes.length === 1 ? " lugar" : " lugares") +
-        jornadaTxt + ". San Bernardo va primero, con " + sbCount + (sbCount === 1 ? " opción" : " opciones") + ".";
+      (list.length === 1 ? "opción en total" : "opciones en total");
+    if(!list.length){
+      noteEl.textContent = "No encontramos «" + state.q + "» en toda la oferta. " +
+        "Prueba con una palabra más corta, con la sigla, o pídenos ayuda por WhatsApp.";
+    } else if(conFiltros && noCalzan > 0){
+      noteEl.textContent = nCalzan.toLocaleString("es-CL") +
+        (nCalzan === 1 ? " opción calza" : " opciones calzan") +
+        " con lo que elegiste y van primero. Las otras " + noCalzan.toLocaleString("es-CL") +
+        " igual salen abajo, marcadas «fuera de tus filtros»: ningún filtro esconde opciones.";
+    } else if(conFiltros){
+      noteEl.textContent = "Todas las opciones calzan con lo que elegiste.";
+    } else if(state.q){
+      noteEl.textContent = "Estás viendo todas las opciones de «" + state.q + "» en la oferta TAV.";
     } else {
-      noteEl.textContent = semPrefix + "No encontramos nada" + jornadaTxt + " con lo que elegiste. Abajo te damos ideas para probar.";
+      noteEl.textContent = state.goal === "recuperar"
+        ? "Elige tu carrera arriba y escribe el nombre del ramo que reprobaste, o toca de qué semestre era, y tus opciones suben primero. Ningún filtro esconde opciones. San Bernardo siempre va primero."
+        : state.goal === "optativo"
+          ? "Elige tu carrera y tu horario arriba y los optativos suben primero. Ningún filtro esconde opciones. San Bernardo siempre va primero."
+          : "Elige tu carrera arriba y toca a qué semestre pasas, y tus opciones suben primero. Ningún filtro esconde opciones. San Bernardo siempre va primero.";
     }
 
-    /* Franja: ¿dónde está disponible? (filtro de sede secundario y opcional) */
-    if(avail.length && !showAll){
+    /* Franja: ¿dónde está? Todos los lugares con opciones, siempre. */
+    if(base.length){
       var chips = sedeOrder.filter(function(sd){
         return availCounts[sd] || sd === "SAN BERNARDO";
       }).map(function(sd){
         var n = availCounts[sd] || 0;
         var isSB = sd === "SAN BERNARDO";
         if(!n){
-          return '<button type="button" class="chip none" disabled>\u2605 San Bernardo <small>aquí no está' +
-            (state.jornada ? " en ese horario" : "") + '</small></button>';
+          return '<button type="button" class="chip none" disabled>★ San Bernardo <small>aquí no está</small></button>';
         }
         var esOnlineSd = sd.indexOf("VIRTUAL") >= 0;
         return '<button type="button" class="chip' + (isSB ? " sb" : "") + (esOnlineSd ? " online" : "") +
           '" data-avail-sede="' + esc(sd) + '" aria-pressed="' + (state.sedes[sd] ? "true" : "false") + '">' +
-          (isSB ? "\u2605 " : (esOnlineSd ? "💻 " : "\ud83d\udccd ")) + esc(sedeLabel(sd)) +
+          (isSB ? "★ " : (esOnlineSd ? "💻 " : "📍 ")) + esc(sedeLabel(sd)) +
           ' <small>' + n + (n === 1 ? " opción" : " opciones") + '</small></button>';
       }).join("");
       availEl.innerHTML =
         '<div class="avail"><div class="avail-title">' + (state.q
-          ? '\u00bfD\u00f3nde est\u00e1 <span class="y">tu ramo?</span>'
-          : '\u00bfD\u00f3nde hay <span class="y">opciones?</span>') + '</div>' +
-        '<p class="avail-sub">Estos son los lugares donde hay opciones' + jornadaTxt +
-        '. No tienes que tocar nada aqu\u00ed: baja y elige la opci\u00f3n que te acomode. ' +
-        'Solo toca un lugar si quieres ver \u00fanicamente ese.</p>' +
+          ? '¿Dónde está <span class="y">tu ramo?</span>'
+          : '¿Dónde hay <span class="y">opciones?</span>') + '</div>' +
+        '<p class="avail-sub">Estos son todos los lugares con opciones. No tienes que tocar nada aquí: baja y elige la opción que te acomode. ' +
+        'Si tocas un lugar, sus opciones suben primero; los demás lugares igual salen abajo.</p>' +
         '<div class="chips">' + chips +
-        (sedeKeys.length ? '<button type="button" class="chip" data-avail-clear="1" aria-pressed="false">Ver todos los lugares</button>' : "") +
+        (sedeKeys.length ? '<button type="button" class="chip" data-avail-clear="1" aria-pressed="false">Sin preferir un lugar</button>' : "") +
         '</div></div>';
     } else {
       availEl.innerHTML = "";
     }
 
-    /* Aviso simple: tus filtros escondían opciones de este ramo */
-    if(state.q && hiddenCount > 0 && !showAll){
+    /* Aviso: qué no calza y dónde está. Nada queda escondido. */
+    if(conFiltros && noCalzan > 0 && list.length){
+      var noCalzanPorSede = {};
+      base.forEach(function(r){ if(!calzan[r.i]) noCalzanPorSede[r.sede] = (noCalzanPorSede[r.sede] || 0) + 1; });
+      var noCalzanSedesTxt = sedeOrder.filter(function(sd){ return noCalzanPorSede[sd]; }).map(function(sd){
+        var n = noCalzanPorSede[sd];
+        return '<span>' + (sd.indexOf("VIRTUAL") >= 0 ? "💻 " : "📍 ") + esc(sedeLabel(sd)) +
+          ' (' + n + (n === 1 ? ' opción' : ' opciones') + ')</span>';
+      }).join(' · ');
+      var sinNadaConFiltros = state.q && nCalzan === 0;
       hiddenBoxEl.innerHTML =
-        '<div class="hidden-box"><h3>Tus filtros escondían <span class="y">' + hiddenCount +
-        (hiddenCount === 1 ? ' opción' : ' opciones') + '</span> de \u00ab' + esc(state.q) + '\u00bb</h3>' +
-        '<p>Hay más opciones de este ramo en la oferta TAV, pero no calzan con tu <strong>carrera, semestre, horario, lugar o tipo de clase (online o presencial)</strong> elegidos. ' +
-        'Esto pasa mucho si eres de <strong>malla antigua</strong> o si el ramo está en otra sede. ¿Quieres verlas igual?</p>' +
-        '<div class="row"><button type="button" class="btn yellow" id="verOcultosBtn">Ver igual (' + hiddenCount + ')</button></div></div>';
-      document.getElementById("verOcultosBtn").addEventListener("click", function(){
-        state.verOcultos = true; state.shown = PAGE; render();
-        document.getElementById("count").scrollIntoView({behavior:"smooth", block:"center"});
-      });
-    } else if(showAll){
-      hiddenBoxEl.innerHTML =
-        '<div class="hidden-box"><h3>' + (autoShow
+        '<div class="hidden-box"><h3>' + (sinNadaConFiltros
           ? 'Tu ramo <span class="y">sí existe</span>'
-          : 'Estás viendo <span class="y">toda la oferta</span> de este ramo') + '</h3>' +
-        '<p>' + (autoShow
-          ? 'Con lo que elegiste salían <strong>0 opciones</strong>, así que te mostramos igual todas las de \u00ab' + esc(state.q) + '\u00bb. '
+          : 'Estás viendo <span class="y">toda la oferta</span>' + (state.q ? ' de este ramo' : '')) + '</h3>' +
+        '<p>' + (sinNadaConFiltros
+          ? 'Con lo que elegiste salían <strong>0 opciones</strong>, así que te mostramos igual todas las de «' + esc(state.q) + '». '
           : 'Incluimos también las opciones que no calzan con tus filtros. ') +
         'Fíjate en <strong>dónde es</strong>, el <strong>horario</strong> y <strong>para qué carrera sirve</strong>. ' +
         'Si eres de <strong>malla antigua</strong>, confirma la equivalencia en el Punto Estudiantil o por WhatsApp antes de inscribirlo.</p>' +
-        (autoShow ? '' : '<div class="row"><button type="button" class="btn ghost" id="volverFiltrosBtn">Volver a mis filtros</button></div>') +
+        '<p><strong>Las que no calzan están en:</strong> ' + noCalzanSedesTxt + '</p>' +
         '</div>';
-      var bVolver = document.getElementById("volverFiltrosBtn");
-      if(bVolver) bVolver.addEventListener("click", function(){
-        state.verOcultos = false; state.shown = PAGE; render();
-      });
     } else {
       hiddenBoxEl.innerHTML = "";
     }
 
-    /* Resultados agrupados por sede, San Bernardo primero */
+    /* Resultados: primero las que calzan, después todas las demás.
+       Dentro de cada grupo, agrupadas por sede, San Bernardo primero. */
     var groupTotals = {};
-    list.forEach(function(r){ groupTotals[r.sede] = (groupTotals[r.sede] || 0) + 1; });
+    list.forEach(function(r){
+      var k = (calzan[r.i] ? "si|" : "no|") + r.sede;
+      groupTotals[k] = (groupTotals[k] || 0) + 1;
+    });
     var page = list.slice(0, state.shown);
-    var html = "", lastSede = null;
+    var html = "", lastSede = null, lastGrupo = null;
     page.forEach(function(r){
+      var grupo = calzan[r.i] ? "si" : "no";
+      if(conFiltros && noCalzan > 0 && nCalzan > 0 && grupo !== lastGrupo){
+        html += grupo === "si"
+          ? '<div class="calza-head">✅ Calzan con lo que elegiste (' + nCalzan.toLocaleString("es-CL") + ')</div>'
+          : '<div class="calza-head no">⚠️ No calzan con lo que elegiste, pero igual salen (' + noCalzan.toLocaleString("es-CL") + ')</div>';
+        lastSede = null;
+      }
+      lastGrupo = grupo;
       if(r.sede !== lastSede){
         lastSede = r.sede;
         var isSB = r.sede === "SAN BERNARDO";
+        var gt = groupTotals[grupo + "|" + r.sede];
         html += '<div class="group-head' + (isSB ? " is-sb" : "") + (r.online ? " is-virtual" : "") + '">' +
-          '<span class="gname">' + (isSB ? "\u2605 " : (r.online ? "💻 " : "\ud83d\udccd ")) + esc(sedeLabel(r.sede)) + '</span>' +
-          '<span class="gcount">' + groupTotals[r.sede] + (groupTotals[r.sede] === 1 ? " opción" : " opciones") +
-          (state.jornada ? " \u00b7 " + jornadaLabel(state.jornada) : "") + '</span>' +
+          '<span class="gname">' + (isSB ? "★ " : (r.online ? "💻 " : "📍 ")) + esc(sedeLabel(r.sede)) + '</span>' +
+          '<span class="gcount">' + gt + (gt === 1 ? " opción" : " opciones") + '</span>' +
           (r.online ? '<span class="gsub">Estos ramos son por internet, desde tu casa: clases en vivo a la hora del horario, sin ir a ninguna sede. En la oferta oficial dicen «Sede Virtual Sincrónica».</span>' : '') +
           '</div>';
       }
-      html += cardHtml(r, showAll && !filteredSet[r.i]);
+      html += cardHtml(r, conFiltros && !calzan[r.i]);
     });
     resultsEl.innerHTML = html;
 
     if(!list.length){
-      var actions = "";
-      if(sedeKeys.length && avail.length){
-        actions += '<button type="button" class="btn yellow" id="emptyClearSede">Ver todos los lugares donde está</button>';
-      }
-      if(state.jornada){
-        actions += '<button type="button" class="btn yellow" id="emptyAmbas">Ver de día y de noche</button>';
-      }
-      if(state.modalidad){
-        actions += '<button type="button" class="btn yellow" id="emptyModalidad">Ver online y presencial</button>';
-      }
-      if(state.carrera){
-        actions += '<button type="button" class="btn yellow" id="emptyClearCarrera">Ver todas las carreras</button>';
-      }
-      if(semEsNumero() && state.semExact){
-        actions += '<button type="button" class="btn yellow" id="emptyRecomendado">Ver más opciones (lo recomendado)</button>';
-      }
-      if(semEsNumero()){
-        actions += '<button type="button" class="btn yellow" id="emptyClearSem">Ver todos los semestres</button>';
-      }
       emptyEl.innerHTML =
-        '<div class="empty"><h3>No encontramos nada \ud83d\ude15</h3>' +
-        '<p>' + (avail.length && sedeKeys.length
-          ? "Tranqui: tu ramo s\u00ed existe, pero no en el lugar que elegiste. Toca el bot\u00f3n amarillo para ver todos los lugares donde est\u00e1."
-          : "No es tu culpa: con lo que elegiste (" + filtrosTxt() + ") no hay ramos" + jornadaTxt + ". " +
-            (state.q ? "Buscamos \u00ab" + esc(state.q) + "\u00bb en toda la oferta y no apareció: puede que en la malla vigente se llame distinto o tenga otra sigla, sobre todo si eres de malla antigua. Prueba con una palabra más corta, con la sigla, o pídenos ayuda y confirmamos la equivalencia contigo." : "Prueba una de estas ideas, de a una:")) +
-        '</p><div class="row">' + actions +
-        '<a class="btn green" href="' + waLink("Hola, necesito apoyo para buscar una asignatura para la TAV 2027" + (state.q ? ": " + state.q : "") + (state.jornada ? " en jornada " + jornadaLabel(state.jornada).toLowerCase() : "") + "." + mallaLine() + " \u00bfMe pueden enviar las opciones disponibles? Muchas gracias.") + '" target="_blank" rel="noopener">Pedir ayuda por WhatsApp</a>' +
+        '<div class="empty"><h3>No encontramos nada 😕</h3>' +
+        '<p>Buscamos «' + esc(state.q) + '» en toda la oferta y no apareció: puede que en la malla vigente se llame distinto o tenga otra sigla, sobre todo si eres de malla antigua. Prueba con una palabra más corta, con la sigla, o pídenos ayuda y confirmamos la equivalencia contigo.</p>' +
+        '<div class="row">' +
+        '<a class="btn green" href="' + waLink("Hola, necesito apoyo para buscar una asignatura para la TAV 2027" + (state.q ? ": " + state.q : "") + "." + mallaLine() + " ¿Me pueden enviar las opciones disponibles? Muchas gracias.") + '" target="_blank" rel="noopener">Pedir ayuda por WhatsApp</a>' +
         '</div></div>';
-      var bSede = document.getElementById("emptyClearSede");
-      if(bSede) bSede.addEventListener("click", function(){
-        state.sedes = {}; state.shown = PAGE; render();
-      });
-      var bModalidad = document.getElementById("emptyModalidad");
-      if(bModalidad) bModalidad.addEventListener("click", function(){
-        state.modalidad = ""; state.shown = PAGE; updateModalidadUI(); render();
-      });
-      var bAmbas = document.getElementById("emptyAmbas");
-      if(bAmbas) bAmbas.addEventListener("click", function(){
-        state.jornada = ""; state.shown = PAGE;
-        Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
-          b.setAttribute("aria-pressed", b.getAttribute("data-j") === "" ? "true" : "false");
-        });
-        render();
-      });
-      var bCarrera = document.getElementById("emptyClearCarrera");
-      if(bCarrera) bCarrera.addEventListener("click", function(){
-        state.carrera = ""; carreraSel.value = ""; state.shown = PAGE; updateSemUI(); render();
-      });
-      var bRec = document.getElementById("emptyRecomendado");
-      if(bRec) bRec.addEventListener("click", function(){
-        state.semExact = false; state.shown = PAGE; updateSemUI(); render();
-      });
-      var bSem = document.getElementById("emptyClearSem");
-      if(bSem) bSem.addEventListener("click", function(){
-        state.semestre = ""; state.semExact = false; state.shown = PAGE;
-        updateSemUI(); render();
-      });
     } else {
       emptyEl.innerHTML = "";
     }
 
     if(list.length > state.shown){
       moreWrap.innerHTML = '<button type="button" class="btn yellow" id="moreBtn">Ver más opciones (quedan ' +
-        (list.length - state.shown).toLocaleString("es-CL") + ')</button>';
+        (list.length - state.shown).toLocaleString("es-CL") + ')</button>' +
+        '<button type="button" class="btn ghost" id="allBtn">Ver todas (' +
+        list.length.toLocaleString("es-CL") + ')</button>';
       document.getElementById("moreBtn").addEventListener("click", function(){
         state.shown += PAGE; render();
+      });
+      document.getElementById("allBtn").addEventListener("click", function(){
+        state.shown = list.length; render();
       });
     } else {
       moreWrap.innerHTML = list.length > PAGE
         ? '<p class="hint" style="text-align:center">Ya viste todas las opciones. ¿Ninguna te sirve? Pídenos ayuda por WhatsApp.</p>' : "";
     }
   }
-
   /* Ejemplos tocables */
   document.querySelector(".examples").addEventListener("click", function(e){
     var btn = e.target.closest("[data-example]");
@@ -1991,12 +1977,12 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   window.addEventListener("beforeprint", function(){
     if(!document.getElementById("printDoc").innerHTML && state.lastList.length){
       buildPrintDoc(state.lastList, "Resultados de tu búsqueda TAV 2027",
-        "San Bernardo aparece primero.");
+        "Las que calzan con lo que elegiste van primero; ninguna se esconde.");
     }
   });
   document.getElementById("printResults").addEventListener("click", function(){
     openPrint(state.lastList, "Resultados de tu búsqueda TAV 2027",
-      "Lo que elegiste: " + filtrosTxt() + ". San Bernardo aparece primero.");
+      "Lo que elegiste: " + filtrosTxt() + ". Las que calzan con lo que elegiste van primero; ninguna se esconde.");
   });
   document.getElementById("printClose").addEventListener("click", function(){
     printOverlay.classList.remove("show");
@@ -2340,7 +2326,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "El grupo concreto de ese ramo: un horario y un lugar específicos. Al inscribirte eliges una sección.": ["Gwoup presi kou sa a: yon orè ak yon kote presi. Lè w ap enskri w, ou chwazi yon seksyon.", "The specific group of that course: a specific schedule and place. When you enroll, you choose a section."],
     "El horario general: diurna es de día y vespertina es de tarde-noche.": ["Orè jeneral la: diurna se lajounen epi vespertina se apremidi-aswè.", "The general schedule: diurna is daytime and vespertina is afternoon-evening."],
     "El lugar donde se hacen las clases presenciales, por ejemplo San Bernardo. Ahí vas en persona.": ["Kote klas an pèsòn yo fèt, pa egzanp San Bernardo. Ou ale la an pèsòn.", "The place where in-person classes are held, for example San Bernardo. You go there in person."],
-    "Elige tu carrera para ver solo tus ramos.": ["Chwazi pwogram ou a pou w wè sèlman kou ou yo.", "Choose your program to see only your courses."],
+    "Elige tu carrera y tus ramos salen primero. Ningún filtro esconde opciones.": ["Chwazi pwogram ou a epi kou ou yo soti an premye. Okenn filtè pa kache opsyon.", "Choose your program and your courses come first. No filter hides options."],
     "Busca tu ramo o elígelo de la lista": ["Chèche kou ou a oswa chwazi l nan lis la", "Search for your course or choose it from the list"],
     "En San Bernardo": ["Nan San Bernardo", "At San Bernardo"],
     "En el": ["Nan", "In the"],
@@ -2372,7 +2358,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "Mi lista": ["Lis mwen an (mi lista)", "My list (mi lista)"],
     "No esperes": ["Pa tann", "Do not wait for"],
     "No hay problema: escríbenos por WhatsApp y te ayudamos con calma, paso a paso.": ["Pa gen pwoblèm: ekri nou sou WhatsApp epi n ap ede w trankil, pa a pa.", "No problem: message us on WhatsApp and we will help you calmly, step by step."],
-    "No necesitas saber códigos ni elegir sede. Primero toca tu caso y se abre el menú de tu caso, que parte por tu carrera; después responde tocando botones, y la lista se va achicando sola hasta mostrarte tus opciones.": ["Ou pa bezwen konnen kòd ni chwazi kanpis. An premye touche ka ou a epi meni ka ou a ap louvri, li kòmanse ak pwogram ou a; apre sa reponn lè w touche bouton yo, epi lis la ap vin pi piti pou kont li jiskaske l montre w opsyon ou yo.", "You do not need to know codes or choose a campus. First tap your situation and the menu for your situation opens, starting with your program; then answer by tapping buttons, and the list narrows itself until it shows your options."],
+    "No necesitas saber códigos ni elegir sede. Primero toca tu caso y se abre el menú de tu caso, que parte por tu carrera; después responde tocando botones: tus opciones suben primero y ninguna se esconde, porque los filtros solo ordenan y avisan.": ["Ou pa bezwen konnen kòd ni chwazi kanpis. An premye touche ka ou a epi meni ka ou a ap louvri, li kòmanse ak pwogram ou a; apre sa reponn lè w touche bouton yo: opsyon ou yo monte an premye epi okenn pa kache, paske filtè yo sèlman mete lòd epi avèti.", "You do not need to know codes or choose a campus. First tap your situation and the menu for your situation opens, starting with your program; then answer by tapping buttons: your options move up first and none are hidden, because filters only sort and warn."],
     "No sé": ["Mwen pa konnen", "I don’t know"],
     "Online = por internet, desde tu casa. Presencial = vas a una sede.": ["Online = sou entènèt, lakay ou. An pèsòn = ou ale nan yon kanpis.", "Online = over the internet, from home. In person = you go to a campus."],
     "Online, desde tu casa": ["Online, lakay ou", "Online, from home"],
@@ -2406,7 +2392,7 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "Sigla": ["Kòd kou a (sigla)", "Course code (sigla)"],
     "Sin sede: no vas a ningún lugar. En la oferta oficial dice «Sede Virtual Sincrónica».": ["San kanpis: ou pa ale okenn kote. Nan òf ofisyèl la li di «Sede Virtual Sincrónica».", "No campus: you do not go anywhere. In the official offer it says “Sede Virtual Sincrónica”."],
     "Solicitud en línea": ["Demann sou entènèt", "Online request"],
-    "Solo mi semestre": ["Sèlman semès mwen an", "Only my semester"],
+    "Mi semestre primero": ["Semès mwen an premye", "My semester first"],
     "Solo si quieres: escribe su nombre o sigla. Lo buscamos en toda la oferta, aunque no calce con tu carrera, semestre u horario. Si no sabes, salta este paso y mira la lista.": ["Sèlman si w vle: ekri non l oswa kòd li. N ap chèche l nan tout òf la, menm si l pa koresponn ak pwogram ou, semès ou oswa orè w. Si w pa konnen, sote etap sa a epi gade lis la.", "Only if you want: write its name or code. We search for it in the whole offer, even if it does not match your program, semester or schedule. If you do not know, skip this step and look at the list."],
     "Son intensivas, por eso solo puedes inscribir": ["Yo entansif, se poutèt sa ou ka enskri sèlman", "They are intensive, so you can only enroll in"],
     "Son solo 3 pasos · Toca y elige, casi no tienes que escribir": ["Se sèlman 3 etap · Touche epi chwazi, ou prèske pa bezwen ekri", "Only 3 steps · Tap and choose, you hardly have to type"],
@@ -2558,6 +2544,21 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "aquí no está": ["li pa isit la", "not here"],
     "aquí no está en ese horario": ["li pa isit la nan orè sa a", "not here at that time"],
     "Tus filtros escondían": ["Filtè ou yo te kache", "Your filters were hiding"],
+    "Están en:": ["Yo nan:", "They are at:"],
+    "Las que no calzan están en:": ["Sa ki pa koresponn yo nan:", "The ones that do not match are at:"],
+    "Sin preferir un lugar": ["San prefere yon kote", "No preferred place"],
+    "Todas las opciones calzan con lo que elegiste.": ["Tout opsyon yo koresponn ak sa w te chwazi a.", "All the options match what you chose."],
+    "Estos son todos los lugares con opciones. No tienes que tocar nada aquí: baja y elige la opción que te acomode. Si tocas un lugar, sus opciones suben primero; los demás lugares igual salen abajo.": ["Sa yo se tout kote ki gen opsyon yo. Ou pa bezwen touche anyen isit la: desann epi chwazi opsyon ki bon pou ou a. Si w touche yon kote, opsyon li yo monte an premye; lòt kote yo soti anba kanmenm.", "These are all the places with options. You do not need to tap anything here: scroll down and choose the option that suits you. If you tap a place, its options move up first; the other places still appear below."],
+    "Van primero los ramos": ["Kou yo ale an premye:", "These courses go first:"],
+    "🏫 presenciales": ["🏫 an pèsòn", "🏫 in-person"],
+    ": vas en persona a la sede que dice cada tarjeta. San Bernardo va primero y los demás igual salen abajo.": [": ou ale an pèsòn nan kanpis chak kat di a. San Bernardo ale an premye epi lòt yo soti anba kanmenm.", ": you go in person to the campus shown on each card. San Bernardo goes first and the others still appear below."],
+    ": clases": [": klas", ": classes"],
+    ", desde tu casa, sin ir a ninguna sede. Los demás igual salen abajo. Necesitas internet y conectarte puntual a la hora del horario, como una clase normal. En la oferta oficial aparecen como": [", lakay ou, san w pa ale nan okenn kanpis. Lòt yo soti anba kanmenm. Ou bezwen entènèt epi konekte alè, tankou yon klas nòmal. Nan òf ofisyèl la yo parèt kòm", ", from home, without going to any campus. The others still appear below. You need internet and to connect on time, like a normal class. In the official offer they appear as"],
+    "Van primero los": ["Yo ale an premye:", "These go first:"],
+    "optativos": ["kou opsyonèl yo", "the electives"],
+    "(ramos que tú eliges). Los demás igual salen abajo. Antes de inscribir uno, confirma que te sirva para tu carrera.": ["(kou ou chwazi). Lòt yo soti anba kanmenm. Anvan w enskri youn, konfime li bon pou pwogram ou a.", "(courses you choose). The others still appear below. Before enrolling in one, confirm it counts for your program."],
+    "y tus ramos suben primero.": ["epi kou ou yo monte an premye.", "and your courses move up first."],
+    "Las que calzan con lo que elegiste van primero; ninguna se esconde.": ["Sa ki koresponn ak sa w te chwazi a ale an premye; okenn pa kache.", "The ones that match what you chose go first; none are hidden."],
     "Hay más opciones de este ramo en la oferta TAV, pero no calzan con tu": ["Gen plis opsyon kou sa a nan òf TAV la, men yo pa koresponn ak", "There are more options for this course in the TAV offer, but they do not match your chosen"],
     "carrera, semestre, horario, lugar o tipo de clase (online o presencial)": ["pwogram, semès, orè, kote oswa kalite klas (online oswa an pèsòn)", "program, semester, schedule, place or class type (online or in person)"],
     "elegidos. Esto pasa mucho si eres de": ["ou te chwazi yo. Sa rive souvan si w nan", "This happens a lot if you are on the"],
@@ -2707,9 +2708,9 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     /* Atributos (placeholder, aria-label, alt) */
     "Buscar un ramo por su nombre": ["Chèche yon kou pa non l", "Search for a course by name"],
     "Clases online o presenciales": ["Klas online oswa an pèsòn", "Online or in-person classes"],
-    "Cómo filtrar por semestre": ["Ki jan pou filtre pa semès", "How to filter by semester"],
+    "Cómo ordenar por semestre": ["Ki jan pou mete lòd pa semès", "How to sort by semester"],
     "Escribe el nombre, ej.: cálculo": ["Ekri non an, egzanp: cálculo", "Write the name, e.g.: cálculo"],
-    "Filtrar por carrera": ["Filtre pa pwogram", "Filter by program"],
+    "Elegir tu carrera": ["Chwazi pwogram ou a", "Choose your program"],
     "Ir a cada paso del buscador": ["Ale nan chak etap rechèch la", "Go to each step of the finder"],
     "Jornada que necesitas": ["Orè w bezwen an", "Schedule you need"],
     "Logo Consejeros de Carrera Duoc UC San Bernardo": ["Logo Konseye Elèv Duoc UC San Bernardo yo", "Duoc UC San Bernardo Student Representatives logo"],
@@ -2783,9 +2784,9 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     "Si ya escribiste el nombre de tu ramo en el paso 2, puedes saltar este paso. Si no, toca el semestre en que estaba ese ramo. Ejemplo: si era de 4°, toca": ["Si w ekri non kou ou a nan etap 2 a deja, ou ka sote etap sa a. Si non, touche semès kou sa a te ye a. Egzanp: si l te nan 4yèm, touche", "If you already wrote the name of your course in step 2, you can skip this step. Otherwise, tap the semester that course was in. Example: if it was in 4th, tap"],
     ". Si no sabes, deja": [". Si w pa konnen, kite", ". If you do not know, leave"],
     "y mira la lista de abajo.": ["epi gade lis anba a.", "and look at the list below."],
-    "Elige tu carrera arriba y escribe el nombre del ramo que reprobaste, o toca de qué semestre era, y la lista se achica sola. San Bernardo siempre va primero.": ["Chwazi pwogram ou anwo a epi ekri non kou w te echwe a, oswa touche nan ki semès li te ye, epi lis la ap vin pi piti pou kont li. San Bernardo toujou an premye.", "Choose your program above and write the name of the course you failed, or tap which semester it was in, and the list narrows itself. San Bernardo always comes first."],
-    "Elige tu carrera y tu horario arriba y la lista de optativos se achica sola. San Bernardo siempre va primero.": ["Chwazi pwogram ou ak orè w anwo a epi lis kou opsyonèl yo ap vin pi piti pou kont li. San Bernardo toujou an premye.", "Choose your program and schedule above and the list of electives narrows itself. San Bernardo always comes first."],
-    "Elige tu carrera arriba y toca a qué semestre pasas, y la lista se achica sola. San Bernardo siempre va primero.": ["Chwazi pwogram ou anwo a epi touche nan ki semès w ap pase, epi lis la ap vin pi piti pou kont li. San Bernardo toujou an premye.", "Choose your program above and tap which semester you are moving into, and the list narrows itself. San Bernardo always comes first."],
+    "Elige tu carrera arriba y escribe el nombre del ramo que reprobaste, o toca de qué semestre era, y tus opciones suben primero. Ningún filtro esconde opciones. San Bernardo siempre va primero.": ["Chwazi pwogram ou anwo a epi ekri non kou w te echwe a, oswa touche nan ki semès li te ye, epi opsyon ou yo monte an premye. Okenn filtè pa kache opsyon. San Bernardo toujou an premye.", "Choose your program above and write the name of the course you failed, or tap which semester it was in, and your options move up first. No filter hides options. San Bernardo always comes first."],
+    "Elige tu carrera y tu horario arriba y los optativos suben primero. Ningún filtro esconde opciones. San Bernardo siempre va primero.": ["Chwazi pwogram ou ak orè w anwo a epi kou opsyonèl yo monte an premye. Okenn filtè pa kache opsyon. San Bernardo toujou an premye.", "Choose your program and schedule above and the electives move up first. No filter hides options. San Bernardo always comes first."],
+    "Elige tu carrera arriba y toca a qué semestre pasas, y tus opciones suben primero. Ningún filtro esconde opciones. San Bernardo siempre va primero.": ["Chwazi pwogram ou anwo a epi touche nan ki semès w ap pase, epi opsyon ou yo monte an premye. Okenn filtè pa kache opsyon. San Bernardo toujou an premye.", "Choose your program above and tap which semester you are moving into, and your options move up first. No filter hides options. San Bernardo always comes first."],
   };
   D["💻 Online · desde tu casa"] = ["💻 Online · lakay ou", "💻 Online · from home"];
   D["💻 Online (desde tu casa)"] = ["💻 Online (lakay ou)", "💻 Online (from home)"];
@@ -2823,16 +2824,16 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
   function filtrosTr(s){
     return s.split(" · ").map(function(part){
       var m;
-      if(part === "solo optativos") return pick(["sèlman kou opsyonèl", "only electives"]);
-      m = part.match(/^solo (\d°) semestre$/);
-      if(m) return pick(["sèlman kou semès " + m[1], "only semester " + m[1] + " courses"]);
+      if(part === "optativos primero") return pick(["kou opsyonèl an premye", "electives first"]);
+      m = part.match(/^(\d°) semestre primero$/);
+      if(m) return pick(["kou semès " + m[1] + " an premye", "semester " + m[1] + " courses first"]);
       m = part.match(/^pasas a (\d°)$/);
       if(m) return pick(["w ap pase nan " + m[1], "moving into " + m[1]]);
       m = part.match(/^tu ramo reprobado era de (\d°)$/);
       if(m) return pick(["kou w te echwe a te nan " + m[1], "your failed course was in " + m[1]]);
       if(part.indexOf("carrera: ") === 0) return pick(["pwogram: ", "program: "]) + part.slice(9);
-      if(part === "solo online 💻 (desde tu casa)") return pick(["sèlman online 💻 (lakay ou)", "only online 💻 (from home)"]);
-      if(part === "solo presencial 🏫") return pick(["sèlman an pèsòn 🏫", "only in person 🏫"]);
+      if(part === "online primero 💻 (desde tu casa)") return pick(["online an premye 💻 (lakay ou)", "online first 💻 (from home)"]);
+      if(part === "presencial primero 🏫") return pick(["an pèsòn an premye 🏫", "in person first 🏫"]);
       if(part === "horario de día") return pick(["orè lajounen", "daytime schedule"]);
       if(part === "horario de noche") return pick(["orè aswè", "evening schedule"]);
       if(part === "cualquier horario") return pick(["nenpòt orè", "any schedule"]);
@@ -2873,6 +2874,58 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       var j = m[3] ? " · " + pick(D[m[3]]) : "";
       return m[1] + pick([" opsyon", m[1] === "1" ? " option" : " options"]) + j; }],
     [/^de «(.+)»$/, function(m){ return pick(["nan «" + m[1] + "»", "of “" + m[1] + "”"]); }],
+    [/^(📍|💻) (.+) \((\d+) (opción|opciones)\)$/, function(m){
+      return m[1] + " " + m[2].replace(/^Online \(desde tu casa\)$/,
+        pick(["Online (lakay ou)", "Online (from home)"])) + " (" + m[3] +
+        pick([" opsyon", m[3] === "1" ? " option" : " options"]) + ")"; }],
+    [/^✅ Calzan con lo que elegiste \(([\d.]+)\)$/, function(m){
+      return pick(["✅ Sa ki koresponn ak sa w te chwazi a (" + m[1] + ")",
+        "✅ These match what you chose (" + m[1] + ")"]); }],
+    [/^⚠️ No calzan con lo que elegiste, pero igual salen \(([\d.]+)\)$/, function(m){
+      return pick(["⚠️ Sa ki pa koresponn ak sa w te chwazi a, men yo soti kanmenm (" + m[1] + ")",
+        "⚠️ These do not match what you chose, but they still appear (" + m[1] + ")"]); }],
+    [/^([\d.]+) (?:opción calza|opciones calzan) con lo que elegiste y van primero\. Las otras ([\d.]+) igual salen abajo, marcadas «fuera de tus filtros»: ningún filtro esconde opciones\.$/,
+      function(m){ return pick([
+        m[1] + " opsyon koresponn ak sa w te chwazi a epi yo ale an premye. Lòt " + m[2] + " yo soti anba kanmenm, make «deyò filtè ou yo»: okenn filtè pa kache opsyon.",
+        m[1] + " options match what you chose and go first. The other " + m[2] + " still appear below, marked “outside your filters”: no filter hides options."]); }],
+    [/^Estás viendo todas las opciones de «(.+)» en la oferta TAV\.$/,
+      function(m){ return pick([
+        "W ap wè tout opsyon «" + m[1] + "» yo nan òf TAV la.",
+        "You are seeing all the “" + m[1] + "” options in the TAV offer."]); }],
+    [/^No encontramos «(.+)» en toda la oferta\. Prueba con una palabra más corta, con la sigla, o pídenos ayuda por WhatsApp\.$/,
+      function(m){ return pick([
+        "Nou pa jwenn «" + m[1] + "» nan tout òf la. Eseye ak yon mo ki pi kout, ak sig la, oswa mande nou èd sou WhatsApp.",
+        "We did not find “" + m[1] + "” in the whole offer. Try a shorter word, the course code, or ask us for help on WhatsApp."]); }],
+    [/^Buscamos «(.+)» en toda la oferta y no apareció: puede que en la malla vigente se llame distinto o tenga otra sigla, sobre todo si eres de malla antigua\. Prueba con una palabra más corta, con la sigla, o pídenos ayuda y confirmamos la equivalencia contigo\.$/,
+      function(m){ return pick([
+        "Nou chèche «" + m[1] + "» nan tout òf la epi li pa parèt: petèt nan plan aktyèl la li rele yon lòt jan oswa li gen yon lòt sig, sitou si w nan ansyen plan an. Eseye ak yon mo ki pi kout, ak sig la, oswa mande nou èd epi n ap konfime ekivalans la avè w.",
+        "We searched for “" + m[1] + "” in the whole offer and it did not appear: in the current study plan it may have a different name or code, especially if you are on the old plan. Try a shorter word, the course code, or ask us for help and we will confirm the equivalence with you."]); }],
+    [/^Ver todas \(([\d.]+)\)$/, function(m){
+      return pick(["Wè tout (" + m[1] + ")", "See all (" + m[1] + ")"]); }],
+    [/^(\d°) primero$/, function(m){
+      return pick([m[1] + " an premye", m[1] + " first"]); }],
+    [/^Van primero los ramos de (\d°) semestre$/, function(m){
+      return pick(["Kou semès " + m[1] + " yo ale an premye", "Semester " + m[1] + " courses go first"]); }],
+    [/^, el semestre de tu ramo reprobado\. Los demás igual salen abajo, marcados «fuera de tus filtros»\.$/,
+      function(){ return pick([
+        ", semès kou w te echwe a. Lòt yo soti anba kanmenm, make «deyò filtè ou yo».",
+        ", the semester of your failed course. The others still appear below, marked “outside your filters”."]); }],
+    [/^\. Los demás igual salen abajo, marcados «fuera de tus filtros»\. Si tocas$/, function(){
+      return pick([". Lòt yo soti anba kanmenm, make «deyò filtè ou yo». Si w touche",
+        ". The others still appear below, marked “outside your filters”. If you tap"]); }],
+    [/^, también suben los optativos y los de semestres anteriores\.$/, function(){
+      return pick([", kou opsyonèl yo ak kou semès anvan yo monte tou.",
+        ", the electives and previous-semester courses also move up."]); }],
+    [/^Los de semestres posteriores a$/, function(){
+      return pick(["Kou semès ki apre", "Courses from semesters after"]); }],
+    [/^Los de semestres más adelante que el tuyo van al final, marcados «fuera de tus filtros»: ningún filtro los esconde\.$/,
+      function(){ return pick([
+        "Kou semès ki pi devan pase pa w la ale nan fen an, make «deyò filtè ou yo»: okenn filtè pa kache yo.",
+        "Courses from semesters ahead of yours go at the end, marked “outside your filters”: no filter hides them."]); }],
+    [/^van al final, marcados «fuera de tus filtros»: ningún filtro los esconde\.$/,
+      function(){ return pick([
+        "ale nan fen an, make «deyò filtè ou yo»: okenn filtè pa kache yo.",
+        "go at the end, marked “outside your filters”: no filter hides them."]); }],
     [/^Ver igual \((\d+)\)$/, function(m){
       return pick(["Wè yo kanmenm (" + m[1] + ")", "See them anyway (" + m[1] + ")"]); }],
     [/^, así que te mostramos igual todas las de «(.+)»\.$/, function(m){
@@ -2925,10 +2978,10 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
       function(m){ return pick([
         m[1] + " opsyon" + (m[2] ? " · sou fèy sa a gen " + m[2] + " premye yo; telechaje lis la pou Excel pou w wè yo tout" : "") + " · Èd sou WhatsApp:",
         m[1] + " option(s)" + (m[2] ? " · this sheet shows the first " + m[2] + "; download the Excel list to see them all" : "") + " · Help on WhatsApp:"]); }],
-    [/^Lo que elegiste: (.+)\. San Bernardo aparece primero\.$/,
+    [/^Lo que elegiste: (.+)\. Las que calzan con lo que elegiste van primero; ninguna se esconde\.$/,
       function(m){ return pick([
-        "Sa w te chwazi a: " + filtrosTr(m[1]) + ". San Bernardo parèt an premye.",
-        "What you chose: " + filtrosTr(m[1]) + ". San Bernardo appears first."]); }],
+        "Sa w te chwazi a: " + filtrosTr(m[1]) + ". Sa ki koresponn ak sa w te chwazi a ale an premye; okenn pa kache.",
+        "What you chose: " + filtrosTr(m[1]) + ". The ones that match what you chose go first; none are hidden."]); }],
     [/^([\d.]+) opción\(es\) en la hoja(?: \(se imprimen las primeras (\d+); la lista para Excel trae todas\))?\. Abajo ves la hoja tal como saldrá impresa: una tarjeta por opción, fácil de leer en el celular y en papel\.$/,
       function(m){ return pick([
         m[1] + " opsyon sou fèy la" + (m[2] ? " (yo enprime " + m[2] + " premye yo; lis Excel la gen yo tout)" : "") + ". Anba a w ap wè fèy la jan l ap soti enprime a: yon kat pou chak opsyon, fasil pou li sou telefòn ak sou papye.",
