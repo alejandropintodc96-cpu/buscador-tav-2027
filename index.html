@@ -781,10 +781,17 @@
       <li><span class="tdate">4 ene – 8 feb</span><span class="tbody"><strong>Clases de verano.</strong> Son intensivas, por eso solo puedes inscribir <strong>máximo 2 ramos</strong>.</span></li>
     </ol>
 
-    <div class="share-student">
-      <h3>¿Un compañero <span class="y">no sabe qué ramo tomar?</span></h3>
-      <p>Cópiale este texto y pégalo en WhatsApp. Así no tiene que pelear con el Excel.</p>
-      <div class="sharetext" id="shareText">☀️ TAV 2027 | Encuentra tu ramo de verano
+    <h2 id="consejeros" style="margin-top:40px">¡Hola, <span class="y">consejeros!</span></h2>
+    <p class="sub">Contamos con ustedes para dar a conocer este servicio entre los alumnos de sus carreras y apoyarlos para que lleguen bien preparados al proceso de inscripción de la TAV 2027. ¡Muchas gracias por su colaboración! 💙</p>
+    <div class="share">
+      <ul class="checklist">
+        <li><span class="tick y" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Cuéntales del buscador</strong> a los alumnos de tu carrera, en ambas jornadas.</span></li>
+        <li><span class="tick b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Comparte el texto</strong> en los grupos de WhatsApp de tu carrera: cópialo de aquí al lado y pégalo tal cual.</span></li>
+        <li><span class="tick c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Si alguien se pierde, <strong>derívalo</strong> al WhatsApp <strong>+56 9 5698 7690</strong> o al <strong>Punto Estudiantil</strong>, donde lo acompañan en persona.</span></li>
+        <li><span class="tick y" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Recuérdales: ramo de <strong>otra sede u online 💻</strong> se pide por <strong>solicitud en línea</strong> entre el <strong>30 de diciembre y el 6 de enero</strong>, sin esperar la ventana de esa sede.</span></li>
+      </ul>
+      <div>
+        <div class="sharetext" id="shareText">☀️ TAV 2027 | Encuentra tu ramo de verano
 
 ¿No sabes qué ramo tomar en verano o dónde es? Usa el buscador: te guía paso a paso y en lenguaje simple. Solo tocas a qué semestre pasas, tu carrera y tu horario, y te muestra tus opciones, con San Bernardo primero. También hay ramos online 💻, desde tu casa.
 
@@ -793,9 +800,11 @@
 📲 ¿Te perdiste? Pide ayuda por WhatsApp al +56 9 5698 7690.
 🧩 ¿Eres de malla antigua? Igual busca tu ramo: ahí te explican cómo confirmar la equivalencia.
 
-¡Prepárate con tiempo para la inscripción de la TAV 2027! 💙</div>
-      <button class="btn yellow" id="copyShare" type="button">Copiar texto para compartir</button>
-      <p class="hint" id="shareState" aria-live="polite"></p>
+¡Prepárate con tiempo para la inscripción de la TAV 2027! 💙
+— Consejeros de Carrera, Duoc UC San Bernardo</div>
+        <button class="btn yellow" id="copyShare" type="button">Copiar texto para compartir</button>
+        <p class="hint" id="shareState" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 
@@ -1964,13 +1973,13 @@ var DATA={"sedes":["ALAMEDA","ANTONIO VARAS","MAIPÚ","MELIPILLA","PADRE ALONSO 
     state.lista = []; renderTray(); render();
   });
 
-  /* Copiar texto para compartir con compañeros */
+  /* Copiar texto para que los consejeros lo compartan con sus carreras */
   var copyShare = document.getElementById("copyShare");
   var shareState = document.getElementById("shareState");
   copyShare.addEventListener("click", function(){
     var text = document.getElementById("shareText").textContent.trim();
     function done(){
-      shareState.innerHTML = '<span class="copied">Texto copiado. Pégalo en WhatsApp y compártelo con tus compañeros ✓</span>';
+      shareState.innerHTML = '<span class="copied">Texto copiado. Pégalo en los grupos de WhatsApp de tu carrera ✓</span>';
       setTimeout(function(){ shareState.textContent = ""; }, 3500);
     }
     function fallback(){
